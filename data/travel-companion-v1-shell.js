@@ -395,6 +395,110 @@ async function renderDontMiss(){await readyCountry('vietnam');const a=allEntries
 async function renderJourney(){await readyCountry('vietnam');const cur=current();setApp(`<section class="tc1Screen"><div class="tc1GlobalHead"><button class="tc1Round" data-global-back>←</button><div class="tc1Scope" style="color:#fff;margin-top:18px">Whole year</div><h1>Journey</h1><p>One timeline. Countries remain chapters; destinations remain inside them.</p></div><div class="tc1GlobalList">${DATA.constraints.map(x=>`<article class="tc1GlobalCard tc1Constraint"><small>FIXED COMMITMENT · ${esc(x.date)}</small><h3>${esc(x.label)}</h3></article>`).join('')}${JOURNEY_ORDER.map(cid=>{const c=country(cid);return `<article class="tc1GlobalCard"><small>${FLAGS2[c.id]||''} ${esc(COUNTRY_DATES[c.id]||'2027')}</small><h3>${esc(c.name)}</h3><p>${destinations(c.id).map((d,i)=>`${isCurrent(c.id,i)?'●':'○'} ${d.name}`).join(' · ')}</p></article>`}).join('')}</div>${drawer()}</section>`);document.querySelector('[data-global-back]').onclick=restoreContext;}
 function restoreContext(){if(V.last==='detail'&&V.country!=null&&V.dest!=null)return renderDestination(V.country,V.dest,'experiences');if(V.country!=null&&V.dest!=null)return renderDestination(V.country,V.dest,V.destTab,V.filter,V.passType);if(V.country)return renderCountry(V.country,V.countryTab);renderMain()}
 
+
+/* V2: context-first navigation. All experience and food keys remain canonical. */
+const T2={tab:'today',filter:'Must-do',scope:null,limit:12,loop:0};
+const t2Style=document.createElement('style');
+t2Style.textContent='.t2{padding:16px 0 92px;max-width:720px;margin:auto}.t2 h1{font:800 32px/1.1 Manrope,Arial,sans-serif;margin:8px 0 12px}.t2 h2{font:800 20px Manrope,Arial,sans-serif;margin:20px 0 10px}.t2 p{line-height:1.45}.t2 small{color:var(--muted)}.t2 .card{margin:8px 0}.t2 button{min-height:44px;cursor:pointer}.t2nav{position:fixed;inset:auto 0 0;z-index:90;background:#fffaf1;border-top:1px solid #d8cebd;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 6px max(8px,env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0001}.t2nav button{border:0;background:none;color:#47564f;min-height:52px;font:600 11px Inter,Arial,sans-serif;border-radius:10px}.t2nav button[aria-current=page]{color:#10372f;background:#e6e0d4}.t2nav span{display:block;font-size:20px;margin-bottom:3px}.t2hero{background:#10372f;color:white;border-radius:18px;padding:18px}.t2hero small{color:#f0dcb5}.t2row{display:flex;align-items:center;justify-content:space-between;gap:8px}.t2item{width:100%;display:grid;grid-template-columns:88px 1fr;gap:12px;text-align:left;border:1px solid #d8cebd;background:#fffaf1;border-radius:14px;margin:8px 0;padding:8px;color:#18221f}.t2photo{min-height:88px;border-radius:9px;background:#e4ddcf;object-fit:cover;width:88px;height:100%}.t2item b{display:block;font-size:16px;margin:4px 0}.t2item small{display:block;font-size:12px;line-height:1.4}.t2chips{display:flex;gap:6px;overflow:auto;padding:4px 0 8px}.t2chips button{white-space:nowrap;border:1px solid #d8cebd;background:#fffaf1;border-radius:99px;padding:8px 13px}.t2chips .on{background:#10372f;color:white}.t2 details summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px}.t2 details[open] summary{margin-bottom:8px}.t2 .btn{width:100%;text-align:left}.t2 .warn{background:#fff4dd}.t2 select{margin:6px 0}.t2 .card input[type=number],.t2 .card input[type=text],.t2 .card input[type=date]{width:100%;padding:10px;border:1px solid #d8cebd;border-radius:8px;margin:4px 0 8px}.t2 .t2muted{color:#68726e;font-size:13px}';
+document.head.appendChild(t2Style);
+function t2Nav(){
+ let el=document.getElementById('t2nav');
+ if(!el){el=document.createElement('div');el.id='t2nav';el.className='t2nav';el.setAttribute('role','navigation');el.setAttribute('aria-label','Primary navigation');document.body.appendChild(el)}
+ el.innerHTML=[['today','⌂','Today'],['route','⌖','Route'],['explore','✦','Explore'],['passport','▤','Passport'],['manage','▣','Manage']].map(([id,ic,label])=>'<button data-t2tab="'+id+'" '+(T2.tab===id?'aria-current="page"':'')+'><span aria-hidden="true">'+ic+'</span>'+label+'</button>').join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{T2.limit=12;t2Render(b.dataset.t2tab)});
+}
+function t2Date(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function t2Context(){const x=current();if(x)return {...x,source:'Your selected location'};const day=t2Date();if(day>='2027-04-10'&&day<'2027-04-21'&&window.TCLaos2027){const i=window.TCLaos2027.festivalIndex;return {id:'laos',i,c:country('laos'),d:destinations('laos')[i],source:'Planned location · not confirmed'}}return null}
+function t2Browse(){if(T2.scope){const [id,n]=T2.scope.split(':');const i=Number(n),d=destinations(id)[i];if(d)return{id,i,c:country(id),d}}return t2Context()||{id:'vietnam',i:0,c:country('vietnam'),d:destinations('vietnam')[0]}}
+function t2Heading(title,sub){return '<div class="t2row"><small>TRAVEL COMPANION · ASIA 2027</small></div><h1>'+esc(title)+'</h1>'+(sub?'<p class="t2muted">'+esc(sub)+'</p>':'')}
+function t2Page(html){setApp('<section class="t2">'+html+'</section>');t2Nav();window.scrollTo(0,0)}
+function t2Button(label,action){return '<button class="btn wide" data-t2act="'+esc(action)+'">'+esc(label)+'</button>'}
+function t2Wire(actions){document.querySelectorAll('[data-t2act]').forEach(b=>b.onclick=()=>actions[b.dataset.t2act]?.())}
+function t2Priority(x,it){const j=it.index;const personal=personalRating(x.id,x.i,it,j);return it.raw?.protectedLaos?'Essential · protected':personal?RATING_LABELS[personal]:it.tier||'Optional'}
+function t2Must(it){return !!it.raw?.protectedLaos||/^S/.test(it.tier||'')||(it.tags||[]).includes('Must Do')}
+function t2List(x){return getItems(x.id,x.i).filter(it=>!hasState('done',x.id,x.i,it,it.index)&&(!hasState('skip',x.id,x.i,it,it.index)||it.raw?.protectedLaos)&&(personalRating(x.id,x.i,it,it.index)!=='pass'||it.raw?.protectedLaos)).sort((a,b)=>Number(!!b.raw?.protectedLaos)-Number(!!a.raw?.protectedLaos)||planScore(x.id,x.i,b)-planScore(x.id,x.i,a))}
+function t2Card(x,it){
+ const raw=it.raw||{},photo=window.TC1RaterPhoto?.(x.id,x.d,it)||it.photo||raw.photo||'';
+ const picture=photo?'<img class="t2photo" alt="" loading="lazy" src="'+esc(photo)+'">':x.id==='vietnam'?'<div class="t2photo vnFallback" data-vnimg="'+esc(it.title)+'" data-label="'+esc(it.title)+'"></div>':'<div class="t2photo" aria-label="Photograph unavailable"></div>';
+ return '<button class="t2item" data-t2exp="'+it.index+'">'+picture+'<div><small>'+esc(t2Priority(x,it))+'</small><b>'+esc(it.title)+'</b><small>'+esc(it.time||raw.time||raw.duration||'Duration to check')+' · '+esc(it.cost||raw.cost||'Cost to check')+'</small></div></button>';
+}
+function t2Warnings(x){if(!x||x.id!=='laos')return '';return '<div class="card warn"><b>Safety and access</b><p>Stay on cleared routes in UXO areas. Avoid unsafe alcohol; confirm licence, insurance and conditions before riding or adventure activities.</p><a href="https://www.smartraveller.gov.au/destinations/asia/laos" target="_blank" rel="noopener">Current Australian travel advice</a></div>'}
+function t2Detail(x,j){
+ const it=getItems(x.id,x.i).find(a=>a.index===j);if(!it)return;
+ const r=it.raw||{},protectedItem=!!r.protectedLaos;
+ t2Page(t2Heading(it.title,x.d.name)+'<div class="card">'+t2Card(x,it)+'<p>'+esc(it.summary||'')+'</p>'+t2Button(hasState('saved',x.id,x.i,it,j)?'Remove from saved':'Save experience','save')+t2Button(hasState('done',x.id,x.i,it,j)?'Undo completion':'Mark completed','done')+'</div>'+t2Warnings(x)+'<details class="card"><summary>Full guide and logistics</summary><p>'+esc(it.why||it.summary||'')+'</p><p>'+esc(it.action||'')+'</p>'+ratingFacts(it)+'<p>'+esc(it.best||r.best||'')+'</p>'+t2Button('Open original detailed guide','legacy')+'</details>'+t2Button('Back to '+T2.tab,'back'));
+ t2Wire({save:()=>{toggleSaved(x.id,x.i,it,j);t2Detail(x,j)},done:()=>{toggleDone(x.id,x.i,it,j);t2Detail(x,j)},legacy:()=>renderDetail(x.id,x.i,j),back:()=>t2Render(T2.tab)});
+}
+function t2BindCards(x){document.querySelectorAll('[data-t2exp]').forEach(b=>b.onclick=()=>t2Detail(x,Number(b.dataset.t2exp)))}
+function t2Selector(x){return '<details class="card"><summary>Change destination</summary><label>Country<select id="t2country">'+DATA.countries.map(c=>'<option value="'+esc(c.id)+'" '+(c.id===x.id?'selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label><label>Destination<select id="t2dest">'+destinations(x.id).map((d,i)=>'<option value="'+i+'" '+(i===x.i?'selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></label>'+t2Button('Set as my current location','here')+'</details>'}
+function t2WireSelector(x){const c=document.getElementById('t2country'),d=document.getElementById('t2dest');if(!c||!d)return;c.onchange=()=>{T2.scope=c.value+':0';T2.limit=12;t2Render('explore')};d.onchange=()=>{T2.scope=c.value+':'+d.value;T2.limit=12;t2Render('explore')};t2Wire({here:()=>{setCurrentLocation(x.id,x.i);T2.scope=null;t2Render('today')}})}
+function t2Today(){
+ const x=t2Context(),day=t2Date(),festival='2027-04-14',left=Math.ceil((Date.parse(festival)-Date.parse(day))/86400000);
+ const alerts=left>=0&&left<=30?'<div class="card warn"><b>Pi Mai Lao · '+(left===0?'today':left+' days away')+'</b><p>Luang Prabang stay protected, 10–21 April. Official programme pending.</p></div>':day>=festival&&day<='2027-04-16'?'<div class="card warn"><b>Pi Mai Lao celebrations</b><p>Check the local confirmed programme today.</p></div>':'';
+ if(!x){t2Page(t2Heading('Today','Pre-trip planning · no confirmed current destination')+'<div class="t2hero"><small>FIRST STOP</small><h1>Vietnam</h1><p>28 January 2027 · planned arrival</p></div>'+alerts+'<h2>Next important commitment</h2><div class="card"><b>Luang Prabang · 10–21 April</b><p>Lao New Year protected; programme pending.</p></div>'+t2Button('Explore your first destination','explore')+t2Button('Review upcoming bookings','book')+t2Button('Set my current location','loc'));t2Wire({explore:()=>{T2.scope='vietnam:0';t2Render('explore')},book:()=>t2Render('manage'),loc:()=>t2Render('explore')});return}
+ const n=nextJourneyDestination(x.id,x.i),items=t2List(x).slice(0,3),books=countryEntries(x.id).filter(e=>e.i===x.i&&e.book&&!e.done&&!e.skip&&!['Confirmed','Paid'].includes(bookStatus(e))).slice(0,2);
+ t2Page(t2Heading('Today',new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'}))+'<div class="t2hero"><small>'+esc(x.source)+'</small><h1>'+esc(x.d.name)+'</h1><p>'+esc(x.c.name)+' · '+esc(stayLabel(x.d))+'</p></div>'+alerts+t2Warnings(x)+'<h2>What to do here</h2>'+ (items.length?items.map(it=>t2Card(x,it)).join(''):'<div class="card">No unfinished recommendations here.</div>')+t2Button('Explore this destination','explore')+(n?'<h2>Next stop</h2><div class="card"><b>'+esc(n.d.name)+'</b><p>Timing and transport to confirm.</p>'+t2Button('View route','route')+'</div>':'')+(books.length?'<h2>Booking attention</h2>'+books.map(e=>'<div class="card"><b>'+esc(e.it.title)+'</b><p>'+esc(bookStatus(e))+'</p></div>').join('')+t2Button('Manage bookings','book'):''));
+ t2BindCards(x);t2Wire({explore:()=>{T2.scope=x.id+':'+x.i;t2Render('explore')},route:()=>t2Render('route'),book:()=>t2Render('manage')});
+}
+function t2Explore(){
+ const x=t2Browse();if(!x.d)return;
+ const filters=['Must-do','Adventure','Culture','Nature','History','Food','All'],re={Adventure:/adventure|outdoor|trek|climb|kayak|motorbike|cave|zipline|camp/i,Culture:/culture|local|craft|village|temple|festival|weav/i,Nature:/nature|wildlife|forest|waterfall|mountain|river/i,History:/history|war|museum|archae|heritage/i,Food:/food|drink|coffee|tea|cook|market/i};
+ const all=getItems(x.id,x.i).slice().sort((a,b)=>Number(t2Must(b))-Number(t2Must(a))||planScore(x.id,x.i,b)-planScore(x.id,x.i,a)),items=all.filter(it=>T2.filter==='All'||(T2.filter==='Must-do'?(t2Must(it)||personalRating(x.id,x.i,it,it.index)==='must'):re[T2.filter].test([it.title,it.raw?.type,...(it.tags||[])].join(' '))));
+ t2Page(t2Heading('Explore',x.c.name+' · '+x.d.name)+t2Selector(x)+'<div class="t2chips">'+filters.map(f=>'<button class="'+(T2.filter===f?'on':'')+'" data-t2filter="'+f+'">'+f+'</button>').join('')+'</div>'+items.slice(0,T2.limit).map(it=>t2Card(x,it)).join('')+(items.length?'':'<div class="card">No matching entries. Try All.</div>')+(items.length>T2.limit?t2Button('Show more ('+(items.length-T2.limit)+')','more'):'')+t2Button('Destination map','map')+t2Button('Rate experiences','rate')+t2Button('Food and drink passport','food'));
+ t2WireSelector(x);t2BindCards(x);document.querySelectorAll('[data-t2filter]').forEach(b=>b.onclick=()=>{T2.filter=b.dataset.t2filter;T2.limit=12;t2Render('explore')});t2Wire({more:()=>{T2.limit+=12;t2Explore()},map:()=>renderDestination(x.id,x.i,'map'),rate:()=>renderRatingDeck(x.id,x.i),food:()=>renderDestination(x.id,x.i,'food')});
+}
+function t2Route(){
+ const x=t2Context(),id=x?.id||'vietnam';
+ t2Page(t2Heading('Route','Choose a country to see its route and map.')+'<div class="card"><b>Protected: Luang Prabang</b><p>10–21 April 2027 · Pi Mai Lao, 14–16 April · programme pending.</p>'+t2Button('Laos route and map','laos')+'</div><h2>Country chapters</h2>'+DATA.countries.map(c=>'<details class="card" '+(c.id===id?'open':'')+'><summary>'+esc(c.name)+'</summary><p>'+esc(COUNTRY_DATES[c.id]||'2027')+'</p>'+t2Button('Open route and destinations','route-'+c.id)+(c.id==='laos'?'<p>Three protected loops</p>':'')+'</details>').join('')+'<h2>Motorbike loops</h2>'+ (window.TCLaos2027?.loops||[]).map((l,i)=>'<div class="card"><b>'+esc(l.title)+'</b><p>'+esc(l.duration)+' · '+esc(l.base)+'</p>'+t2Button('Daily route and map','loop-'+i)+'</div>').join(''));
+ const actions={laos:()=>renderCountry('laos','route')};DATA.countries.forEach(c=>actions['route-'+c.id]=()=>renderCountry(c.id,'route'));(window.TCLaos2027?.loops||[]).forEach((l,i)=>actions['loop-'+i]=()=>t2Loop(i));t2Wire(actions);
+}
+function t2Loop(i){const l=window.TCLaos2027.loops[i];t2Page(t2Heading(l.title,l.duration+' · protected itinerary experience')+t2Warnings({id:'laos'})+'<div class="card"><b>'+esc(l.base)+'</b><p>'+esc(l.estimate)+'</p>'+laosMap(l.points,'t2loop')+'</div><h2>Daily route</h2>'+l.route.map((d,n)=>'<details class="card" '+(n===0?'open':'')+'><summary>Day '+(n+1)+'</summary><p>'+esc(d)+'</p></details>').join('')+'<details class="card"><summary>Planning notes</summary><p>'+esc(l.note)+'</p><p>Illustrative route. Check local roads, accommodation and fuel; licensed driver is an alternative.</p></details>'+t2Button('Back to route','back'));mountLaosMap(l.points,'t2loop');t2Wire({back:()=>t2Render('route')})}
+function t2Passport(){const x=t2Browse(),p=progress(x.id,x.i);t2Page(t2Heading('Passport','Your saved and completed experiences')+'<div class="card"><b>'+esc(x.d.name)+'</b><p>'+p.done+' of '+p.total+' experiences complete</p><div class="progress"><i style="width:'+p.pct+'%"></i></div>'+t2Button('Food & drink passport','food')+t2Button('Completed experiences','completed')+'</div>'+t2Button('Saved experiences across the journey','saved')+t2Button('Laos adventure passport','laos')+t2Button('Choose destination','choose'));t2Wire({food:()=>renderDestination(x.id,x.i,'food'),completed:()=>renderDestination(x.id,x.i,'experiences','Completed'),saved:renderGlobalSaved,laos:()=>renderCountry('laos','adventure'),choose:()=>t2Render('explore')})}
+function t2Manage(){const x=t2Context(),entries=(x?countryEntries(x.id):countryEntries('laos')).filter(e=>e.book&&!e.done&&!e.skip&&!['Confirmed','Paid'].includes(bookStatus(e))).slice(0,3),budget=state.t2Budget||{monthly:2500,expenses:[]},total=(budget.expenses||[]).reduce((s,e)=>s+Number(e.amount||0),0);
+ t2Page(t2Heading('Manage','Bookings, spending and preparation')+'<h2>Booking attention</h2>'+entries.map(e=>'<div class="card"><b>'+esc(e.it.title)+'</b><p>'+esc(e.d.name)+' · '+esc(bookStatus(e))+'</p></div>').join('')+t2Button('All bookings','book')+'<h2>Budget</h2><div class="card"><b>A old app actions enter the V1 shell rather than legacy screens */
+window.tc1Main=renderMain;window.tc1Country=renderCountry;window.tc1Destination=renderDestination;
+window.landing=()=>t2Render("today");
+window.countrySelector=renderMain;
+window.destinationSelector=function(id){return renderCountry(id,'places')};
+window.home=function(){const x=current();return x?renderDestination(x.id,x.i,'overview'):renderMain()};
+window.doHere=function(){const x=current();return x?renderDestination(x.id,x.i,'experiences'):renderMain()};
+window.goNext=function(){const x=current();if(!x)return renderMain();const n=nextJourneyDestination(x.id,x.i);return n?renderDestination(n.id,n.i,'overview'):renderJourney()};
+window.dontMiss=renderDontMiss;
+
+/* Shell owns first paint, but underlying data/state stays untouched. */
+setTimeout(()=>t2Render("today"),0);
+})();
++total.toFixed(2)+' recorded</b><p>Monthly target: A old app actions enter the V1 shell rather than legacy screens */
+window.tc1Main=renderMain;window.tc1Country=renderCountry;window.tc1Destination=renderDestination;
+window.landing=renderMain;
+window.countrySelector=renderMain;
+window.destinationSelector=function(id){return renderCountry(id,'places')};
+window.home=function(){const x=current();return x?renderDestination(x.id,x.i,'overview'):renderMain()};
+window.doHere=function(){const x=current();return x?renderDestination(x.id,x.i,'experiences'):renderMain()};
+window.goNext=function(){const x=current();if(!x)return renderMain();const n=nextJourneyDestination(x.id,x.i);return n?renderDestination(n.id,n.i,'overview'):renderJourney()};
+window.dontMiss=renderDontMiss;
+
+/* Shell owns first paint, but underlying data/state stays untouched. */
+setTimeout(()=>renderMain(),0);
+})();
++Number(budget.monthly).toFixed(2)+'</p><details><summary>Record expense or change target</summary><form id="t2expense"><label>Description<input name="note" type="text" required></label><label>AUD amount<input name="amount" type="number" min="0.01" step="0.01" required></label><button class="btn">Record expense</button></form><form id="t2target"><label>Monthly target AUD<input name="monthly" type="number" min="1" value="'+esc(budget.monthly)+'" required></label><button class="btn">Save target</button></form></details><details><summary>Recorded expenses</summary>'+(budget.expenses||[]).map(e=>'<p>'+esc(e.date)+' · '+esc(e.note)+' · A old app actions enter the V1 shell rather than legacy screens */
+window.tc1Main=renderMain;window.tc1Country=renderCountry;window.tc1Destination=renderDestination;
+window.landing=renderMain;
+window.countrySelector=renderMain;
+window.destinationSelector=function(id){return renderCountry(id,'places')};
+window.home=function(){const x=current();return x?renderDestination(x.id,x.i,'overview'):renderMain()};
+window.doHere=function(){const x=current();return x?renderDestination(x.id,x.i,'experiences'):renderMain()};
+window.goNext=function(){const x=current();if(!x)return renderMain();const n=nextJourneyDestination(x.id,x.i);return n?renderDestination(n.id,n.i,'overview'):renderJourney()};
+window.dontMiss=renderDontMiss;
+
+/* Shell owns first paint, but underlying data/state stays untouched. */
+setTimeout(()=>renderMain(),0);
+})();
++Number(e.amount).toFixed(2)+'</p>').join('')+'</details></div>'+t2Button('Laos preparation and visa checks','prep')+t2Button('Travel commitments','journey'));
+ t2Wire({book:renderBookAhead,prep:()=>renderCountry('laos','prep'),journey:renderJourney});document.getElementById('t2expense').onsubmit=e=>{e.preventDefault();const f=e.target;state.t2Budget={...budget,expenses:[...(budget.expenses||[]),{date:t2Date(),note:f.elements.note.value,amount:Number(f.elements.amount.value),country:x?.id||null,destination:x?.d?.name||null}]};save();t2Manage()};document.getElementById('t2target').onsubmit=e=>{e.preventDefault();state.t2Budget={...budget,monthly:Number(e.target.elements.monthly.value)};save();t2Manage()}
+}
+async function t2Render(tab='today'){T2.tab=tab;await readyCountry('vietnam');({today:t2Today,route:t2Route,explore:t2Explore,passport:t2Passport,manage:t2Manage}[tab]||t2Today)()}
+
 /* compatibility entry points: old app actions enter the V1 shell rather than legacy screens */
 window.tc1Main=renderMain;window.tc1Country=renderCountry;window.tc1Destination=renderDestination;
 window.landing=renderMain;
