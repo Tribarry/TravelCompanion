@@ -14,7 +14,7 @@ const INTRO={
  kazakhstan:'A compact Almaty-based mountain circuit through canyon and alpine-lake country.',
  kyrgyzstan:'Horse trekking, yurt country, mountain landscapes and the fixed travel window with friends.'
 };
-const COUNTRY_DATES={vietnam:'28 JAN → APRIL 2027',laos:'APRIL → MAY 2027',cambodia:'MAY → JUNE / FROM 14 AUG 2027',thailand:'JUNE → 21 JUL 2027',kazakhstan:'22 → 29 JUL 2027',kyrgyzstan:'30 JUL → 12 AUG 2027'};
+const COUNTRY_DATES={vietnam:'28 JAN → APRIL 2027',laos:'MAR → MAY 2027 · PROVISIONAL',cambodia:'MAY → JUNE / FROM 14 AUG 2027',thailand:'JUNE → 21 JUL 2027',kazakhstan:'22 → 29 JUL 2027',kyrgyzstan:'30 JUL → 12 AUG 2027'};
 const JOURNEY_ORDER=['vietnam','laos','thailand','kazakhstan','kyrgyzstan','cambodia'];
 const FLAGS2={vietnam:'🇻🇳',laos:'🇱🇦',cambodia:'🇰🇭',thailand:'🇹🇭',kazakhstan:'🇰🇿',kyrgyzstan:'🇰🇬'};
 const COUNTRY_IMAGES={
@@ -102,14 +102,149 @@ function vietnamRegion(ds,i){
  const q=ds.findIndex(d=>d.name==='Quy Nhơn'),p=ds.findIndex(d=>d.name==='Phong Nha / Quảng Bình'),h=ds.findIndex(d=>d.name==='Đồng Xoài / Bình Phước');
  if(h<0||i<h)return'South & Mekong';if(q<0||i<q)return'Highlands & Ho Chi Minh Road';if(p<0||i<p)return'Central Coast & Imperial Vietnam';return'Caves & the North';
 }
-function countryRegion(id,name){const q=slug(name);if(id==='laos'){if(/huay-xai|luang-prabang|nong-khiaw|muang-ngoi|nam-et/.test(q))return'Northern Laos';if(/phonsavan|vang-vieng|vientiane/.test(q))return'Heritage & Central Corridor';if(/thakhek|savannakhet/.test(q))return'Central Laos';return'Southern Laos'}if(id==='cambodia'){if(/siem-reap|battambang/.test(q))return'Angkor & Northwest';if(/phnom-penh|cardamom/.test(q))return'Capital & Forest';return'South Coast & Islands'}if(id==='thailand'){if(/bangkok/.test(q))return'Bangkok';if(/chiang-mai|chiang-rai|pai/.test(q))return'Northern Thailand';if(/mae-hong-son/.test(q))return'Mae Hong Son Mountains';if(/southern-islands/.test(q))return'Southern Islands';return'Training Block'}if(id==='kazakhstan'){if(q==='almaty')return'Almaty';if(/charyn|altyn-emel/.test(q))return'Canyon & Desert';return'Alpine Lakes'}if(id==='kyrgyzstan'){if(/bishkek/.test(q))return'Bishkek';if(/tian-shan|song-kol/.test(q))return'Horse Trek & Jailoo';return'Issyk-Kul & Karakol'}return'Your route'}
+function countryRegion(id,name){const q=slug(name);if(id==='laos'){const chapter=window.TCLaos2027?.chapterByPlace[name];if(chapter)return chapter;if(/huay-xai|luang-prabang|nong-khiaw|muang-ngoi|nam-et/.test(q))return'Northern Laos';if(/phonsavan|vang-vieng|vientiane/.test(q))return'Heritage & Central Corridor';if(/thakhek|savannakhet/.test(q))return'Central Laos';return'Southern Laos'}if(id==='cambodia'){if(/siem-reap|battambang/.test(q))return'Angkor & Northwest';if(/phnom-penh|cardamom/.test(q))return'Capital & Forest';return'South Coast & Islands'}if(id==='thailand'){if(/bangkok/.test(q))return'Bangkok';if(/chiang-mai|chiang-rai|pai/.test(q))return'Northern Thailand';if(/mae-hong-son/.test(q))return'Mae Hong Son Mountains';if(/southern-islands/.test(q))return'Southern Islands';return'Training Block'}if(id==='kazakhstan'){if(q==='almaty')return'Almaty';if(/charyn|altyn-emel/.test(q))return'Canyon & Desert';return'Alpine Lakes'}if(id==='kyrgyzstan'){if(/bishkek/.test(q))return'Bishkek';if(/tian-shan|song-kol/.test(q))return'Horse Trek & Jailoo';return'Issyk-Kul & Karakol'}return'Your route'}
 function groupedPlaces(id){const ds=destinations(id);const m=new Map();ds.forEach((d,i)=>{const r=id==='vietnam'?vietnamRegion(ds,i):countryRegion(id,d.name);if(!m.has(r))m.set(r,[]);m.get(r).push({d,i})});return [...m.entries()]}
+
+
+const LAOS_DATES = { entry: '2027-03-29', festivalStart: '2027-04-10', festivalEnd: '2027-04-21', northEnd: '2027-05-02', departure: '2027-05-23' };
+function laosNights(start,end){return (Date.parse(end)-Date.parse(start))/86400000}
+function laosDate(value){return new Intl.DateTimeFormat('en-AU',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value))}
+function laosMap(points,key){
+ return `<div id="laos-map-${key}" aria-label="Illustrative Laos route map" style="height:280px"></div><p>Approximate pins and straight-line connections. Use local directions for transfers.</p>`;
+}
+function mountLaosMap(points,key){
+ const el=document.getElementById('laos-map-'+key);
+ if(!el)return;
+ if(!window.L){el.style.height='auto';el.textContent='Interactive map unavailable. The stops are listed below.';return;}
+ const coordinates=points.map(([,lat,lng])=>[lat,lng]);
+ const map=L.map(el,{scrollWheelZoom:false}).fitBounds(coordinates,{padding:[20,20],maxZoom:12});
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+ L.polyline(coordinates,{dashArray:'6 7'}).addTo(map);
+ points.forEach(([name,lat,lng],n)=>{
+  if(n===points.length-1&&name===points[0][0]&&n>0)return;
+  const label=document.createElement('span');
+  label.textContent=(n+1)+'. '+name;
+  L.marker([lat,lng]).addTo(map).bindPopup(label);
+ });
+}
+function laosPlaceButton(name){
+ const i=window.TCLaos2027.placeIndex(name);
+ return i<0?esc(name):`<button class="btn" data-open-dest="${i}">${esc(name)}</button>`;
+}
+function laosRoute(){
+ const {chapters,stops,loops}=window.TCLaos2027;
+ const {entry=LAOS_DATES.entry,departure=LAOS_DATES.departure}=state.laos2027||{};
+ const {northEnd}=LAOS_DATES;
+ const windows=[
+  laosDate(entry)+' → 10 Apr · provisional',
+  '10–21 April · protected',
+  '21 April – 2 May · provisional',
+  'From 2 May · provisional',
+  'May → '+laosDate(departure)+' · provisional'
+ ];
+ return `<div class="tc1Section">
+  <h2>Laos 2027 itinerary</h2><p>${laosNights(entry,departure)} nights · provisional · onward to Cambodia</p>
+  <div class="card warn"><h3>Pi Mai Lao</h3><p>Protected stay in Luang Prabang, 10–21 April 2027. Traditional festival dates are 14–16 April. The official 2027 programme is pending.</p></div>
+  <form id="laos-dates" class="card">
+   <p><label>Provisional entry <input type="date" name="entry" required min="2027-01-01" max="2027-04-09" value="${esc(entry)}"></label></p>
+   <p><label>Provisional Cambodia departure <input type="date" name="departure" required min="2027-05-13" max="2027-06-18" value="${esc(departure)}"></label></p>
+   <button class="btn">Save dates</button><p role="status" id="laos-date-status"></p>
+  </form>
+  ${laosMap(stops.flat(),'route')}
+  ${chapters.map((chapter,n)=>{
+   const planned=stops[n].map(([name])=>name);
+   const optional=chapter.places.filter(name=>!planned.includes(name));
+   return `<section class="card"><h3>${esc(chapter.title)}</h3><p>${esc(windows[n])}</p>
+    <ol>${planned.map(name=>`<li>${laosPlaceButton(name)}</li>`).join('')}</ol>
+    ${optional.length?`<details><summary>Optional stops and side trips</summary><ul>${optional.map(name=>`<li>${laosPlaceButton(name)}</li>`).join('')}</ul></details>`:''}</section>`;
+  }).join('')}
+  <p>May allows ${laosNights(northEnd,departure)} nights across the central and southern chapters. The three loops alone take about 11–15 days. Verify transfer time before allocating optional stops.</p>
+  <h2>Protected motorbike loops</h2>
+  ${loops.map((loop,n)=>`<details class="card" data-laos-loop="${n}"><summary><strong>${esc(loop.title)}</strong> · ${esc(loop.duration)}</summary>
+   <p>Base: ${esc(loop.base)} · ${esc(loop.estimate)}</p>
+   ${laosMap(loop.points,'loop-'+n)}
+   <ol>${loop.route.map(day=>`<li>${esc(day)}</li>`).join('')}</ol>
+   <p>${esc(loop.note)}</p><p>Check road conditions, fuel, lodging, licensing and insurance before booking. A licensed local driver is an option.</p>${laosPlaceButton(loop.base)}</details>`).join('')}
+  <div class="card"><h3>Other festivals</h3><p>Boun Bang Fai rocket festival · May or June, local dates pending.</p><p>Lai Heua Fai Festival of Lights · typically October, saved for a future trip.</p></div>
+ </div>`;
+}
+function laosAdventure(){
+ const entries=countryEntries('laos');
+ const protectedItems=entries.filter(x=>x.it.raw?.protectedLaos);
+ return `<div class="tc1Section"><h2>Laos Adventure Passport</h2><p>${entries.filter(x=>x.done).length} of ${entries.length} experiences completed.</p>
+ <h3>Protected experiences</h3>${protectedItems.map(x=>`<article class="card"><strong>${esc(x.it.title)}</strong><p>${esc(x.d.name)}</p><button class="btn" data-laos-done="${x.i}:${x.j}">${x.done?'✓ Completed':'Mark complete'}</button></article>`).join('')}
+ <h3>Track experiences by destination</h3>
+ ${groupedPlaces('laos').map(([chapter,places])=>`<details class="card"><summary>${esc(chapter)}</summary>${places.map(({d,i})=>`<p><button class="btn" data-open-dest="${i}">${esc(d.name)}</button> ${progress('laos',i).done}/${progress('laos',i).total} complete</p>`).join('')}</details>`).join('')}</div>`;
+}
+function laosPrep(){
+ return `<div class="tc1Section"><h2>Laos preparation</h2><p>Check off arrangements as you verify them.</p>
+  ${window.TCLaos2027.preparation.map((task,i)=>`<p><label><input type="checkbox" data-laos-prep="${i}" ${state.laos2027?.preparation?.[task]?'checked':''}> ${esc(task)}</label></p>`).join('')}
+  <h3>Indicative budget</h3><p>A$2,500 per month target. The original 55-night plan allowed A$48 per day plus A$1,700 for specialist activities (A$4,340 indicative total).</p>
+ </div>`;
+}
+function laosFoodEntries(){
+ return window.TC1FoodPassport.catalog('laos').flatMap(it=>{
+  const i=destinations('laos').findIndex((_,index)=>foodPassportItems('laos',index).some(dish=>dish.id===it.id));
+  return i<0?[]:[{it,i}];
+ });
+}
+function wireLaosCountry(tab){
+ if(tab==='route'){
+  const {stops,loops}=window.TCLaos2027;
+  mountLaosMap(stops.flat(),'route');
+  document.querySelectorAll('[data-laos-loop]').forEach(el=>el.addEventListener('toggle',()=>{
+   if(!el.open||el.dataset.mapMounted)return;
+   el.dataset.mapMounted='true';
+   const i=Number(el.dataset.laosLoop);
+   mountLaosMap(loops[i].points,'loop-'+i);
+  }));
+  const form=document.getElementById('laos-dates');
+  form.onsubmit=event=>{
+   event.preventDefault();
+   if(!form.reportValidity())return;
+   state.laos2027={...state.laos2027,entry:form.elements.entry.value,departure:form.elements.departure.value};
+   save();
+   renderCountry('laos','route').then(()=>{const status=document.getElementById('laos-date-status');if(status)status.textContent='Dates saved.'});
+  };
+ }
+ if(tab==='adventure'){
+  document.querySelectorAll('[data-laos-done]').forEach(el=>el.onclick=()=>{
+   const [i,j]=el.dataset.laosDone.split(':').map(Number);
+   const it=getItems('laos',i).find(item=>item.index===j);
+   toggleDone('laos',i,it,j);
+   renderCountry('laos','adventure');
+  });
+ }
+ if(tab==='prep'){
+  document.querySelectorAll('[data-laos-prep]').forEach(el=>el.onchange=()=>{
+   const task=window.TCLaos2027.preparation[Number(el.dataset.laosPrep)];
+   state.laos2027 ||= {};
+   state.laos2027.preparation ||= {};
+   state.laos2027.preparation[task]=el.checked;
+   save();
+  });
+ }
+ if(tab==='food'){
+  const entries=laosFoodEntries();
+  document.querySelectorAll('[data-food-save],[data-food-tried]').forEach(el=>el.onclick=()=>{
+   const {i,it}=entries.find(({it})=>it.id===(el.dataset.foodSave||el.dataset.foodTried));
+   if(el.dataset.foodSave)toggleFoodSaved('laos',i,it);
+   else toggleFoodTried('laos',i,it);
+   renderCountry('laos','food');
+  });
+ }
+}
 
 async function renderCountry(id,tab='overview'){
  await readyCountry(id);V.country=id;V.dest=null;V.countryTab=tab;V.last='country';const c=country(id),cc=countryCounts(id),img=countryImage(id),groups=groupedPlaces(id);
+ const laos=id==='laos'&&window.TCLaos2027;
  let body='';
- if(tab==='overview'){
-  body=`<div class="tc1Section"><div class="tc1Head"><h2>Your ${esc(c.name)}</h2><small>${esc(COUNTRY_DATES[id]||'2027')}</small></div><p class="tc1Context">${esc(INTRO[id]||c.subtitle||'')}</p><div class="tc1RouteCard"><div class="tc1Scope" style="color:#fff">Route story</div><h3>${groups.length} route ${groups.length===1?'chapter':'chapters'}</h3><div class="tc1RouteLine">${groups.map(([r])=>`<div class="tc1RouteStop">${esc(r)}</div>`).join('')}</div></div></div>`;
+ if(laos&&tab==='route')body=laosRoute();
+ else if(laos&&tab==='adventure')body=laosAdventure();
+ else if(laos&&tab==='prep')body=laosPrep();
+ else if(laos&&tab==='food')body=`<div class="tc1Section"><h2>Laos Food &amp; Drink Passport</h2><p>Record dishes against the destination shown on each card.</p>${laosFoodEntries().map(({i,it})=>`<div><p>${esc(destinations(id)[i].name)}</p>${foodPassportCard(id,i,it)}</div>`).join('')}</div>`;
+ else if(tab==='overview'){
+  body=`<div class="tc1Section"><div class="tc1Head"><h2>Your ${esc(c.name)}</h2><small>${esc(COUNTRY_DATES[id]||'2027')}</small></div><p class="tc1Context">${esc(INTRO[id]||c.subtitle||'')}</p>${laos?'<button class="btn primary" data-local-tab="route">Open provisional itinerary · 4 protected experiences</button>':''}<div class="tc1RouteCard"><div class="tc1Scope" style="color:#fff">Route story</div><h3>${groups.length} route ${groups.length===1?'chapter':'chapters'}</h3><div class="tc1RouteLine">${groups.map(([r])=>`<div class="tc1RouteStop">${esc(r)}</div>`).join('')}</div></div></div>`;
  }else if(tab==='route'){
   body=`<div class="tc1Section"><div class="tc1Head"><h2>Route</h2><small>${cc.places} places</small></div></div>${groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div><div class="tc1RouteCard" style="margin:0 0 14px"><div class="tc1RouteLine">${a.map(({d,i})=>`<div class="tc1RouteStop"><b>${String(i+1).padStart(2,'0')} · ${esc(d.name)}</b><br><small>${esc(stayLabel(d))}</small></div>`).join('')}</div></div></div>`).join('')}`;
  }else if(tab==='places'){
@@ -117,7 +252,8 @@ async function renderCountry(id,tab='overview'){
  }else{
   const saved=countryEntries(id).filter(x=>x.saved),savedFood=foodSavedEntries(id);body=(saved.length||savedFood.length)?`<div class="tc1GlobalList">${saved.map(globalCard).join('')}${savedFood.map(foodGlobalCard).join('')}</div>`:`<div class="tc1Empty">Nothing saved in ${esc(c.name)} yet. Saving an experience or passport item will place it here without removing it from its destination.</div>`;
  }
- setApp(`<section class="tc1Screen"><div class="tc1CountryHero" style="background-image:url('${esc(img)}')">${topButtons('data-back-main')}<div class="tc1CountryBody"><div class="tc1Scope" style="color:#fff">${FLAGS2[id]||''} Country chapter</div><h1>${esc(c.name.toUpperCase())}</h1><p>${esc(INTRO[id]||c.subtitle||'')}</p><div class="tc1CountryStats"><div class="tc1CountryStat"><strong>${cc.places}</strong><small>Places</small></div><div class="tc1CountryStat"><strong>${cc.experiences}+</strong><small>Experiences</small></div><div class="tc1CountryStat"><strong>${destinations(id).reduce((n,d)=>n+(parseFloat(String(d.stay||0))||0),0)}+</strong><small>Route nights</small></div></div></div></div>${localTabs([['overview','OVERVIEW'],['route','ROUTE'],['places','PLACES'],['saved','SAVED']],tab)}${body}${drawer()}</section>`);
+ setApp(`<section class="tc1Screen"><div class="tc1CountryHero" style="background-image:url('${esc(img)}')">${topButtons('data-back-main')}<div class="tc1CountryBody"><div class="tc1Scope" style="color:#fff">${FLAGS2[id]||''} Country chapter</div><h1>${esc(c.name.toUpperCase())}</h1><p>${esc(INTRO[id]||c.subtitle||'')}</p><div class="tc1CountryStats"><div class="tc1CountryStat"><strong>${cc.places}</strong><small>Places</small></div><div class="tc1CountryStat"><strong>${cc.experiences}+</strong><small>Experiences</small></div><div class="tc1CountryStat"><strong>${laos?laosNights(state.laos2027?.entry||LAOS_DATES.entry,state.laos2027?.departure||LAOS_DATES.departure):destinations(id).reduce((n,d)=>n+(parseFloat(String(d.stay||0))||0),0)+'+'}</strong><small>Route nights</small></div></div></div></div>${localTabs([['overview','OVERVIEW'],['route','ROUTE'],['places',laos?'EXPERIENCE BANK':'PLACES'],...(laos?[['adventure','ADVENTURE PASSPORT'],['food','FOOD PASSPORT'],['prep','PREPARATION']]:[]),['saved','SAVED']],tab)}${body}${drawer()}</section>`);
+ if(laos)wireLaosCountry(tab);
  document.querySelectorAll('[data-local-tab]').forEach(b=>b.onclick=()=>renderCountry(id,b.dataset.localTab));
  document.querySelectorAll('[data-open-dest]').forEach(b=>b.onclick=()=>renderDestination(id,Number(b.dataset.openDest),'overview'));
 }
@@ -143,14 +279,25 @@ function foodSavedEntries(countryId=null){const out=[];for(const c of DATA.count
 function foodGlobalCard(x){return `<article class="tc1GlobalCard"><small>${FLAGS2[x.country]||''} ${esc(x.c.name)} · ${esc(x.d.name)} · FOOD PASSPORT</small><h3>${esc(x.it.name)}</h3><p>${esc(x.it.desc)} · ${esc(x.it.price)}</p></article>`}
 function progress(id,i){const its=getItems(id,i),done=its.filter((it,j)=>hasState('done',id,i,it,j)).length;return {done,total:its.length,pct:its.length?Math.round(done/its.length*100):0}}
 function destinationFinished(id,i){const its=getItems(id,i);return !!its.length&&its.every((it,j)=>hasState('done',id,i,it,it.index??j)||hasState('skip',id,i,it,it.index??j))}
-function nextJourneyDestination(id,i){const ci=JOURNEY_ORDER.indexOf(id);for(let cix=Math.max(0,ci);cix<JOURNEY_ORDER.length;cix++){const cid=JOURNEY_ORDER[cix],start=cid===id?i+1:0;for(let n=start;n<destinations(cid).length;n++)if(!destinationFinished(cid,n))return {id:cid,i:n,c:country(cid),d:destinations(cid)[n]}}return null}
+function nextJourneyDestination(id,i){
+ if(id==='laos'&&window.TCLaos2027){
+  const route=window.TCLaos2027.stops.flat().map(([name])=>window.TCLaos2027.placeIndex(name));
+  const currentPosition=route.indexOf(i);
+  if(currentPosition>=0){
+   const next=route.slice(currentPosition+1).find(index=>!destinationFinished(id,index));
+   if(next!==undefined)return {id,i:next,c:country(id),d:destinations(id)[next]};
+   const onward=destinations('cambodia').findIndex((_,index)=>!destinationFinished('cambodia',index));
+   return onward<0?null:{id:'cambodia',i:onward,c:country('cambodia'),d:destinations('cambodia')[onward]};
+  }
+ }
+ const ci=JOURNEY_ORDER.indexOf(id);for(let cix=Math.max(0,ci);cix<JOURNEY_ORDER.length;cix++){const cid=JOURNEY_ORDER[cix],start=cid===id?i+1:0;for(let n=start;n<destinations(cid).length;n++)if(!destinationFinished(cid,n))return {id:cid,i:n,c:country(cid),d:destinations(cid)[n]}}return null}
 function planScore(id,i,it){const r=personalRating(id,i,it,it.index);return ratingScore(r)*10+((it.tags||[]).includes('Must Do')||it.tier==='S+'?4:it.tier==='S'?3:it.tier==='A'?2:1)}
 function planStateKey(id,i,it){return stableExperienceKey(id,i,it)}
 function planState(id,i,it){return state.schedule?.[planStateKey(id,i,it)]||{status:'auto',day:null}}
 function setPlanState(id,i,it,val){state.schedule=state.schedule||{};state.schedule[planStateKey(id,i,it)]={...(state.schedule[planStateKey(id,i,it)]||{}),...val};save()}
 function planItems(id,i){return getItems(id,i).filter((it,j)=>personalRating(id,i,it,it.index??j)!=='pass'&&!hasState('done',id,i,it,it.index??j)&&!hasState('skip',id,i,it,it.index??j)).sort((a,b)=>planScore(id,i,b)-planScore(id,i,a))}
 function scheduleModel(id,i,mode){const all=planItems(id,i),days=mode==='custom'?Math.max(1,Math.ceil(all.length/3)):Number(mode)||2,capacity=mode==='custom'?all.length:days*3,active=all.filter(it=>!['remove','swap'].includes(planState(id,i,it).status)),selected=active.slice(0,capacity),reserve=active.slice(capacity);return {all,days,selected,reserve}}
-function scheduleCommand(id,i,j,cmd,mode){const it=getItems(id,i).find(x=>x.index===j);if(!it)return;const model=scheduleModel(id,i,mode),current=model.selected.findIndex(x=>x.index===j),assigned=planState(id,i,it).day||Math.floor(Math.max(0,current)/3)+1;if(cmd==='keep')setPlanState(id,i,it,{status:'keep'});else if(cmd==='remove')setPlanState(id,i,it,{status:'remove',day:null});else if(cmd==='move')setPlanState(id,i,it,{status:'keep',day:assigned%model.days+1});else if(cmd==='swap'){const replacement=model.reserve[0];setPlanState(id,i,it,{status:'swap',day:null});if(replacement)setPlanState(id,i,replacement,{status:'keep',day:assigned})}}
+function scheduleCommand(id,i,j,cmd,mode){const it=getItems(id,i).find(x=>x.index===j);if(!it||(it.raw?.protectedLaos&&['remove','swap'].includes(cmd)))return;const model=scheduleModel(id,i,mode),current=model.selected.findIndex(x=>x.index===j),assigned=planState(id,i,it).day||Math.floor(Math.max(0,current)/3)+1;if(cmd==='keep')setPlanState(id,i,it,{status:'keep'});else if(cmd==='remove')setPlanState(id,i,it,{status:'remove',day:null});else if(cmd==='move')setPlanState(id,i,it,{status:'keep',day:assigned%model.days+1});else if(cmd==='swap'){const replacement=model.reserve[0];setPlanState(id,i,it,{status:'swap',day:null});if(replacement)setPlanState(id,i,replacement,{status:'keep',day:assigned})}}
 function scheduleView(id,i,mode='2'){const d=destinations(id)[i],m=scheduleModel(id,i,mode),tabs=[['1','1 DAY'],['2','2 DAYS'],['3','3 DAYS'],['custom','BUILD MY OWN']],byDay=Array.from({length:m.days},()=>[]);m.selected.forEach((it,n)=>{const st=planState(id,i,it),day=Math.max(1,Math.min(m.days,st.day||Math.floor(n/3)+1));byDay[day-1].push(it)});return `<div class="tc1Plan"><div class="tc1PassHead"><h2>Proposed schedule</h2><p>Built from your ratings first, then the locked priority. Adjust it without changing Saved, Done or your ratings.</p></div><div class="tc1PlanModes">${tabs.map(([k,l])=>`<button class="${mode===k?'on':''}" data-plan-mode="${k}">${l}</button>`).join('')}</div>${byDay.map((items,di)=>`<section class="tc1PlanDay"><div class="tc1Scope">DAY ${di+1}</div>${items.length?items.map(it=>{const st=planState(id,i,it);return `<article class="tc1PlanItem"><div><small>${esc((it.tags||[]).slice(0,2).join(' · ')||it.tier||'Experience')}</small><h3>${esc(it.title)}</h3><p>${esc(it.summary)}</p></div><div class="tc1PlanActions"><button class="${st.status==='keep'?'on':''}" data-plan-action="keep" data-plan-exp="${it.index}">KEEP</button><button data-plan-action="swap" data-plan-exp="${it.index}">SWAP</button><button data-plan-action="move" data-plan-exp="${it.index}">MOVE</button><button data-plan-action="remove" data-plan-exp="${it.index}">REMOVE</button></div></article>`}).join(''):'<div class="tc1Empty" style="margin:8px 0">Leave this day open.</div>'}</section>`).join('')}${m.reserve.length?`<div class="tc1PlanReserve"><div class="tc1Scope">RESERVE / SWAP IN</div>${m.reserve.slice(0,6).map(it=>`<div>${esc(it.title)}</div>`).join('')}</div>`:''}</div>`}
 function destinationTabs(id,i){return [['overview','OVERVIEW'],['experiences','EXPERIENCES'],['food','FOOD & DRINK'],['plan','PLAN'],['map','MAP']]}
 function stayLabel(d){const s=String(d?.stay||d?.days||'Flexible');return s==='1'?'1 day/night':s==='Flexible'?'Flexible stay':s+' days/nights'}
