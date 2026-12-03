@@ -155,7 +155,7 @@ function laosRoute(){
    const planned=stops[n].map(([name])=>name);
    const optional=chapter.places.filter(name=>!planned.includes(name));
    return `<section class="card"><h3>${esc(chapter.title)}</h3><p>${esc(windows[n])}</p>
-    <ol>${planned.map(name=>`<li>${laosPlaceButton(name)}</li>`).join('')}</ol>
+    <ol>${planned.map(name=>`<li>${laosPlaceButton(name)} <small>${esc(laosRouteStopStatus(name))}</small></li>`).join('')}</ol>
     ${optional.length?`<details><summary>Optional stops and side trips</summary><ul>${optional.map(name=>`<li>${laosPlaceButton(name)}</li>`).join('')}</ul></details>`:''}</section>`;
   }).join('')}
   <p>May allows ${laosNights(northEnd,departure)} nights across the central and southern chapters. The three loops alone take about 11–15 days. Verify transfer time before allocating optional stops.</p>
@@ -176,6 +176,106 @@ function laosAdventure(){
  <h3>Track experiences by destination</h3>
  ${groupedPlaces('laos').map(([chapter,places])=>`<details class="card"><summary>${esc(chapter)}</summary>${places.map(({d,i})=>`<p><button class="btn" data-open-dest="${i}">${esc(d.name)}</button> ${progress('laos',i).done}/${progress('laos',i).total} complete</p>`).join('')}</details>`).join('')}</div>`;
 }
+
+const LAOS_BOOKING_STATUSES=['Provisional','Needs action','Confirmed'];
+function laosStopPlan(name){
+ const stored=state.laos2027?.stops?.[name]||{};
+ return name==='Luang Prabang'?{...stored,arrival:LAOS_DATES.festivalStart,departure:LAOS_DATES.festivalEnd}:stored;
+}
+function laosRouteStopStatus(name){
+ const i=window.TCLaos2027.placeIndex(name);
+ if(i===window.TCLaos2027.festivalIndex)return 'Protected';
+ const plan=laosStopPlan(destinations('laos')[i].name);
+ return plan.arrival&&plan.departure
+  ? laosDate(plan.arrival)+' → '+laosDate(plan.departure)+' · '+(plan.status||'Provisional')
+  : 'Provisional';
+}
+function laosTodayContext(today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Vientiane',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){
+ const route=window.TCLaos2027.stops.flat().map(([name])=>destinations('laos')[window.TCLaos2027.placeIndex(name)].name);
+ const selected=state.laos2027?.todayStop;
+ const dated=route.find(name=>{const stop=laosStopPlan(name);return stop.arrival&&stop.departure&&stop.arrival<=today&&today<stop.departure});
+ const name=route.includes(selected)?selected:dated||route[0];
+ const index=route.indexOf(name);
+ return {name,next:route[index+1]||'Cambodia',route,plan:laosStopPlan(name),manual:route.includes(selected),dated:!!dated};
+}
+function laosToday(){
+ const {name,next,route,plan,manual,dated}=laosTodayContext();
+ const info=window.TCLaos2027;
+ const i=info.placeIndex(name);
+ const items=getItems('laos',i);
+ const picks=plan.picks||[];
+ const festival=i===info.festivalIndex;
+ const fields=(key,title)=>{
+  const booking=plan[key]||{};
+  return `<fieldset><legend>${title}</legend>
+   <p><label>Details <input name="${key}Details" value="${esc(booking.details||'')}" maxlength="180"></label></p>
+   <p><label>Reference <input name="${key}Reference" value="${esc(booking.reference||'')}" maxlength="80"></label></p>
+   <p><label>Status <select name="${key}Status">${LAOS_BOOKING_STATUSES.map(status=>`<option${booking.status===status?' selected':''}>${status}</option>`).join('')}</select></label></p>
+   <p><label>Action deadline <input type="date" name="${key}Deadline" value="${esc(booking.deadline||'')}"></label></p>
+  </fieldset>`;
+ };
+ const summary=(key,title,empty)=>{
+  const booking=plan[key]||{};
+  return `<div class="card"><h3>${title}</h3><p><strong>${esc(booking.status||'Provisional')}</strong> · ${esc(booking.details||empty)}</p>
+   ${booking.reference?`<p>Reference ${esc(booking.reference)}</p>`:''}
+   ${booking.deadline?`<p>Action deadline ${laosDate(booking.deadline)}</p>`:''}</div>`;
+ };
+ return `<div class="tc1Section"><h2>Today &amp; Next</h2>
+ <p><label>Show a stop <select id="laos-today-stop"><option value="">Automatic (by itinerary dates)</option>${route.map(stop=>`<option${manual&&stop===name?' selected':''}>${esc(stop)}</option>`).join('')}</select></label></p>
+ <div class="card"><h3>${esc(name)}</h3>
+ <p>${manual?'Manually selected':dated?'Matches your itinerary dates':'First provisional stop'} · Next: ${esc(next)}</p>
+ <p>${festival?'10–21 April 2027 · Pi Mai stay protected':plan.arrival&&plan.departure?`${laosDate(plan.arrival)} → ${laosDate(plan.departure)} · ${esc(plan.status||'Provisional')}`:'Stop dates to plan'}</p>
+ <button class="btn" data-open-dest="${i}">Open destination guide</button></div>
+ ${summary('stay','Accommodation','Add where you’re staying')}
+ ${summary('transfer','Next transfer','Add transport to '+next)}
+ <div class="card"><h3>Experience shortlist</h3>${picks.length?`<ul>${picks.map(id=>items.find(item=>item.id===id)).filter(Boolean).map(item=>`<li>${esc(item.title)}</li>`).join('')}</ul>`:'<p>Choose up to three experiences below.</p>'}</div>
+ <details class="card" id="laos-edit-plan"><summary>Edit this stop</summary>
+ <form id="laos-stop-form">
+ ${festival?'<p>Luang Prabang stay dates are locked for Pi Mai. You can update bookings below.</p>':`<fieldset><legend>Stop dates</legend>
+ <p><label>Arrival <input type="date" name="arrival" min="2027-01-01" max="2027-06-18" value="${esc(plan.arrival||'')}"></label></p>
+ <p><label>Departure <input type="date" name="departure" min="2027-01-01" max="2027-06-18" value="${esc(plan.departure||'')}"></label></p>
+ <p><label>Status <select name="stopStatus">${LAOS_BOOKING_STATUSES.map(status=>`<option${plan.status===status?' selected':''}>${status}</option>`).join('')}</select></label></p></fieldset>`}
+ ${fields('stay','Accommodation')}${fields('transfer','Transfer to '+esc(next))}
+ <fieldset><legend>Up to three experiences</legend>
+ ${[0,1,2].map(n=>`<p><label>Experience ${n+1} <select name="experience${n}"><option value="">Choose an experience</option>${items.map(item=>`<option value="${esc(item.id)}"${picks[n]===item.id?' selected':''}>${esc(item.title)}</option>`).join('')}</select></label></p>`).join('')}</fieldset>
+ <button class="btn primary">Save stop</button><p id="laos-stop-error" role="alert"></p>
+ </form></details><p id="laos-stop-saved" role="status"></p></div>`;
+}
+function wireLaosToday(){
+ const {name}=laosTodayContext();
+ document.getElementById('laos-today-stop').onchange=event=>{
+  state.laos2027={...state.laos2027,todayStop:event.target.value};
+  save();
+  renderCountry('laos','today');
+ };
+ const form=document.getElementById('laos-stop-form');
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(!form.reportValidity())return;
+  const field=key=>form.elements.namedItem(key)?.value.trim()||'';
+  const arrival=field('arrival'),departure=field('departure');
+  const error=document.getElementById('laos-stop-error');
+  if((arrival||departure)&&(!arrival||!departure||departure<=arrival)){
+   error.textContent='Enter both dates, with departure after arrival.';
+   return;
+  }
+  if(arrival&&arrival<LAOS_DATES.festivalEnd&&departure>LAOS_DATES.festivalStart){
+   error.textContent='These dates overlap the protected Luang Prabang stay. Choose dates outside 10–21 April.';
+   return;
+  }
+  const booking=key=>({details:field(key+'Details'),reference:field(key+'Reference'),status:field(key+'Status'),deadline:field(key+'Deadline')});
+  const picks=[...new Set([0,1,2].map(i=>field('experience'+i)).filter(Boolean))];
+  state.laos2027 ||= {};
+  state.laos2027.stops ||= {};
+  state.laos2027.stops[name]={arrival,departure,status:field('stopStatus'),stay:booking('stay'),transfer:booking('transfer'),picks};
+  save();
+  renderCountry('laos','today').then(()=>{
+   const status=document.getElementById('laos-stop-saved');
+   if(status)status.textContent='Saved for '+name+'.';
+  });
+ };
+}
+
 function laosPrep(){
  return `<div class="tc1Section"><h2>Laos preparation</h2><p>Check off arrangements as you verify them.</p>
   ${window.TCLaos2027.preparation.map((task,i)=>`<p><label><input type="checkbox" data-laos-prep="${i}" ${state.laos2027?.preparation?.[task]?'checked':''}> ${esc(task)}</label></p>`).join('')}
@@ -189,6 +289,7 @@ function laosFoodEntries(){
  });
 }
 function wireLaosCountry(tab){
+ if(tab==='today')wireLaosToday();
  if(tab==='route'){
   const {stops,loops}=window.TCLaos2027;
   mountLaosMap(stops.flat(),'route');
@@ -238,8 +339,10 @@ function wireLaosCountry(tab){
 async function renderCountry(id,tab='overview'){
  await readyCountry(id);V.country=id;V.dest=null;V.countryTab=tab;V.last='country';const c=country(id),cc=countryCounts(id),img=countryImage(id),groups=groupedPlaces(id);
  const laos=id==='laos'&&window.TCLaos2027;
+ if(laos&&tab==='overview'){tab='today';V.countryTab=tab;}
  let body='';
- if(laos&&tab==='route')body=laosRoute();
+ if(laos&&tab==='today')body=laosToday();
+ else if(laos&&tab==='route')body=laosRoute();
  else if(laos&&tab==='adventure')body=laosAdventure();
  else if(laos&&tab==='prep')body=laosPrep();
  else if(laos&&tab==='food')body=`<div class="tc1Section"><h2>Laos Food &amp; Drink Passport</h2><p>Record dishes against the destination shown on each card.</p>${laosFoodEntries().map(({i,it})=>`<div><p>${esc(destinations(id)[i].name)}</p>${foodPassportCard(id,i,it)}</div>`).join('')}</div>`;
@@ -252,7 +355,7 @@ async function renderCountry(id,tab='overview'){
  }else{
   const saved=countryEntries(id).filter(x=>x.saved),savedFood=foodSavedEntries(id);body=(saved.length||savedFood.length)?`<div class="tc1GlobalList">${saved.map(globalCard).join('')}${savedFood.map(foodGlobalCard).join('')}</div>`:`<div class="tc1Empty">Nothing saved in ${esc(c.name)} yet. Saving an experience or passport item will place it here without removing it from its destination.</div>`;
  }
- setApp(`<section class="tc1Screen"><div class="tc1CountryHero" style="background-image:url('${esc(img)}')">${topButtons('data-back-main')}<div class="tc1CountryBody"><div class="tc1Scope" style="color:#fff">${FLAGS2[id]||''} Country chapter</div><h1>${esc(c.name.toUpperCase())}</h1><p>${esc(INTRO[id]||c.subtitle||'')}</p><div class="tc1CountryStats"><div class="tc1CountryStat"><strong>${cc.places}</strong><small>Places</small></div><div class="tc1CountryStat"><strong>${cc.experiences}+</strong><small>Experiences</small></div><div class="tc1CountryStat"><strong>${laos?laosNights(state.laos2027?.entry||LAOS_DATES.entry,state.laos2027?.departure||LAOS_DATES.departure):destinations(id).reduce((n,d)=>n+(parseFloat(String(d.stay||0))||0),0)+'+'}</strong><small>Route nights</small></div></div></div></div>${localTabs([['overview','OVERVIEW'],['route','ROUTE'],['places',laos?'EXPERIENCE BANK':'PLACES'],...(laos?[['adventure','ADVENTURE PASSPORT'],['food','FOOD PASSPORT'],['prep','PREPARATION']]:[]),['saved','SAVED']],tab)}${body}${drawer()}</section>`);
+ setApp(`<section class="tc1Screen"><div class="tc1CountryHero" style="background-image:url('${esc(img)}')">${topButtons('data-back-main')}<div class="tc1CountryBody"><div class="tc1Scope" style="color:#fff">${FLAGS2[id]||''} Country chapter</div><h1>${esc(c.name.toUpperCase())}</h1><p>${esc(INTRO[id]||c.subtitle||'')}</p><div class="tc1CountryStats"><div class="tc1CountryStat"><strong>${cc.places}</strong><small>Places</small></div><div class="tc1CountryStat"><strong>${cc.experiences}+</strong><small>Experiences</small></div><div class="tc1CountryStat"><strong>${laos?laosNights(state.laos2027?.entry||LAOS_DATES.entry,state.laos2027?.departure||LAOS_DATES.departure):destinations(id).reduce((n,d)=>n+(parseFloat(String(d.stay||0))||0),0)+'+'}</strong><small>Route nights</small></div></div></div></div>${localTabs([[laos?'today':'overview',laos?'TODAY & NEXT':'OVERVIEW'],['route','ROUTE'],['places',laos?'EXPERIENCE BANK':'PLACES'],...(laos?[['adventure','ADVENTURE PASSPORT'],['food','FOOD PASSPORT'],['prep','PREPARATION']]:[]),['saved','SAVED']],tab)}${body}${drawer()}</section>`);
  if(laos)wireLaosCountry(tab);
  document.querySelectorAll('[data-local-tab]').forEach(b=>b.onclick=()=>renderCountry(id,b.dataset.localTab));
  document.querySelectorAll('[data-open-dest]').forEach(b=>b.onclick=()=>renderDestination(id,Number(b.dataset.openDest),'overview'));
