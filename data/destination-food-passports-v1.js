@@ -164,8 +164,72 @@ const R={
  kyrgyzstan:[[/bishkek/,'bishkek'],[/tian shan|song kol/,'mountain'],[/issyk kul|bokonbaevo/,'issyk'],[/karakol|altyn arashan/,'karakol']]
 };
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const laos2027Foods = [
+  [
+    "antEgg",
+    "Ant egg soup",
+    "Seasonal soup made with ant eggs and herbs"
+  ],
+  [
+    "khaoPoon",
+    "Khao poon",
+    "Rice vermicelli in a spiced broth"
+  ],
+  [
+    "namKhao",
+    "Nam khao",
+    "Crispy rice salad with herbs"
+  ],
+  [
+    "coffee",
+    "Lao coffee",
+    "Coffee grown on the Bolaven Plateau"
+  ],
+  [
+    "phongsalyTea",
+    "Phongsaly tea",
+    "Tea from the northern highlands"
+  ],
+  [
+    "bambooSoup",
+    "Bamboo shoot soup",
+    "Soup made with bamboo shoots and herbs"
+  ],
+  [
+    "padaek",
+    "Padaek",
+    "Fermented fish seasoning"
+  ],
+  [
+    "mekongFish",
+    "Grilled Mekong fish",
+    "Cooked river fish grilled with local seasonings"
+  ],
+  [
+    "khaoLam",
+    "Khao lam",
+    "Sticky rice cooked in bamboo"
+  ],
+  [
+    "insects",
+    "Edible insects",
+    "Cooked insects sold as a market snack"
+  ],
+  [
+    "market",
+    "Regional market specialities",
+    "Look for seasonal dishes at local markets"
+  ]
+];
+laos2027Foods.forEach(([key,name,description])=>{
+ C.laos[key]=D('la-2027-'+key,name,description,description,'Check locally','Varies');
+});
+P.laos.luang=[...P.laos.luang,'antEgg','khaoPoon','namKhao','bambooSoup','padaek','mekongFish','khaoLam','insects','market'];
+P.laos.south=[...P.laos.south,'coffee'];
+P.laos.tea=['phongsalyTea',...P.laos.default];
+R.laos.unshift([/phongsaly/,'tea']);
 function preset(countryId,destinationName){const q=norm(destinationName);for(const [re,key] of (R[countryId]||[]))if(re.test(q))return key;return'default'}
 function get(countryId,destinationName){const cat=C[countryId]||{},sets=P[countryId]||{},key=preset(countryId,destinationName),ids=sets[key]||sets.default||[];return ids.map(id=>cat[id]).filter(Boolean).map(x=>({...x,scope:key,estimate:true}))}
 function audit(data){const rows=[];for(const c of (data?.countries||[])){for(const d of (data?.destinations?.[c.id]||[])){const items=get(c.id,d.name);rows.push({country:c.id,destination:d.name,count:items.length,preset:preset(c.id,d.name)})}}return {total:rows.length,missing:rows.filter(x=>!x.count),rows}}
-window.TC1FoodPassport={get,audit,preset,version:'2026-09-11-v1'};
+window.TC1FoodPassport={get,audit,preset,catalog: id=>Object.values(C[id]||{}),version:'2026-09-11-v1'};
 })();
