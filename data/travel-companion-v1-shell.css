@@ -15,6 +15,11 @@ html,body{background:#000!important}body{margin:0!important;color:var(--tc-ink)!
 /* Map tab / route context */
 .tc1MapPanel{padding:18px}
 .tc1Poster{margin:0 18px 8px;border-radius:18px;overflow:hidden;border:1px solid var(--tc-line);background:#f3ead7}.tc1Poster img{display:block;width:100%;height:auto}
+.tc1PosterTap{position:relative}
+.tc1MekongHit{position:absolute;border:0;background:transparent;padding:0;cursor:pointer}
+.tc1MekongHit.land{left:3%;top:80.5%;width:55%;height:15.5%}
+.tc1MekongHit.label{left:57%;top:69%;width:39%;height:8.5%}
+.tc1MekongBack{position:absolute;z-index:2;left:10px;top:10px;border:0;border-radius:999px;padding:8px 12px;background:#17221fcc;color:#fff;font:700 13px/1 Inter,sans-serif}
 .tc1MapFrame{height:320px;margin-top:14px;border-radius:16px;overflow:hidden;background:#171c27}
 .tc1MapFrame svg{display:block;width:100%;height:100%}
 .tc1MapFrame p{margin:0}
