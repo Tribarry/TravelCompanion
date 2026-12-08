@@ -4,6 +4,8 @@
 (()=>{
 'use strict';
 if(window.__TC_V1_SHELL__)return;window.__TC_V1_SHELL__=true;
+try{if(typeof state==='object'&&state&&state.rankResetAt!=='2026-12-08'){state.ratings={};state.rankResetAt='2026-12-08';if(typeof save==='function')save();}}catch(e){}
+
 
 const V={country:null,dest:null,countryTab:'overview',destTab:'overview',filter:'All',passType:'food',planMode:'2',last:'main'};
 const INTRO={
