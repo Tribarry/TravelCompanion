@@ -293,7 +293,10 @@ function exactScopeAllows(r,destination){
 }
 function ruleFor(destination,title,raw){const q=String(title||'')+' '+String(raw?.raw||'');return RULES.find(r=>r.re.test(q)&&exactScopeAllows(r,destination))}
 function cleanTitle(title,raw){
-  let t=escSentence(title).replace(/\s*[.;]+$/,'');
+  let t=escSentence(title).replace(/\s*[.;…]+$/,'').trim();
+  const plus=t.split(/\s+\+\s+/);
+  if(plus.length>1)t=plus[0].replace(/…$/,'').trim();
+  t=t.replace(/\s+(MUST|S\+\+|S\+)$/i,'').trim();
   const q=norm((raw?.raw||'')+' '+t);
   if(/^preferred overnight$/.test(norm(t)))return'Heritage garden-house homestay';
   if(/keep small rural market experience/.test(q))return'Small rural market wander';
@@ -319,12 +322,37 @@ function bestFor(kind,raw){
 }
 function generic(destination,title,raw){
   const place=destKey(destination?.name||destination)||'this stop',localLens=lens(destination),kind=cat(title,raw),name=cleanTitle(title,raw),context=firstSentence(destination?.context||destination?.summary||''),second=context&&!norm(context).includes(norm(name))?context:'';
-  const by={market:`${name} is a working market in ${place}, where local trade sets the pace. It is worth visiting only during its active hours, not as a staged photo stop.`,stay:`${name} is an overnight base in ${place}. The catch is whether a meal and unstructured local time are actually possible, rather than simply sleeping there.`,craft:`${name} is a making process connected to ${localLens}. Watch the complete sequence if it is operating; a finished souvenir alone is not the experience.`,history:`${name} is a historical site or story within ${place}. ${second||`Its value is the specific local context, not collecting another landmark.`}`,cycle:`${name} is a slow route through ${localLens}. Keep the ride short enough for ferries, lanes, farms or neighbourhood stops to be the point.`,water:`${name} is a water journey through ${localLens}. The boat itself is the experience, so choose a working or small-scale route rather than a rushed transfer.`,cave:`${name} is a cave or karst feature in ${place}. Access and footing matter more than a dramatic photograph, so stay on the approved route.`,landscape:`${name} is a landscape stop in ${place}. Weather, light and road conditions determine whether it is worth the detour.`,marine:`${name} is a sea or island activity in ${place}. Tide, sea state and visibility decide whether it is worthwhile on the day.`,nature:`${name} is a nature activity in ${place}. Seasonal conditions and quiet observation matter more than guaranteed wildlife sightings.`,culture:`${name} is a community or cultural encounter in ${place}. It only works with local invitation and respect for people’s working or private space.`,food:`${name} is a dish or drink associated with ${place}. Eat or drink it where it is normally prepared, and ask what distinguishes the local version before deciding whether it earns a passport entry.`,local:`${name} is a local stop in ${place}. It is smaller than a headline attraction, so give it time only if it adds a concrete layer to ${localLens}.`};
-  return {summary:by[kind]||by.local,action:actionFor(kind,name,place),best:bestFor(kind,raw)};
+  const catchLine={market:'Go while it is trading.',food:'Eat it where it is made.',history:'Read it. Do not only photograph the front.',water:'The boat is the point.',cave:'Stay on the route that is open.',marine:'Check the tide and the sea before you commit the day.',nature:'Quiet, and seasonal. Nothing is guaranteed.',culture:'Only if you are invited in.',stay:'Sleep here only if the evening is part of it.',craft:'Watch it being made.',cycle:'Keep it slow enough to stop.',landscape:'Light and weather decide it.'};
+  const lead=second||localLens;
+  const summary=`${name}. ${place}. ${lead}${catchLine[kind]?' '+catchLine[kind]:''}`;
+  return {summary,action:actionFor(kind,name,place),best:bestFor(kind,raw)};
+}
+function specificNote(destination,title,item,raw){
+  const place=destKey(destination?.name||destination)||'this stop';
+  const blob=[item?.title,item?.name,raw?.name].filter(Boolean).join(' + ');
+  const seen=new Set();
+  const bits=[];
+  for(const part of blob.split(/\s+\+\s+/)){
+    const bit=escSentence(part).replace(/\s*[.;…]+$/,'').trim();
+    const key=norm(bit);
+    if(!key||seen.has(key)||/^locked during the destination/.test(key))continue;
+    seen.add(key); bits.push(bit);
+  }
+  if(bits.length>1){
+    const detail=bits.slice(1,5).join(', ');
+    return `${bits[0]}. ${place}. ${detail.charAt(0).toLocaleUpperCase('vi-VN')+detail.slice(1)}.`;
+  }
+  return '';
 }
 function enrich(destination,item){
-  const raw=item?.raw||{},title=cleanTitle(item?.title||item?.name||'Experience',raw),exact=ruleFor(destination,title,raw),base=exact?{summary:exact.summary,action:exact.action,best:exact.best||bestFor(cat(title,raw),raw)}:generic(destination,title,raw);
-  return {title,summary:escSentence(base.summary),why:escSentence(base.summary),action:escSentence(base.action),best:base.best||'Flexible',source:'vietnam-v3'};
+  const raw=item?.raw||{},title=cleanTitle(item?.title||item?.name||'Experience',raw),exact=ruleFor(destination,title,raw);
+  if(exact){
+    return {title,summary:escSentence(exact.summary),why:escSentence(exact.summary),action:escSentence(exact.action),best:exact.best||bestFor(cat(title,raw),raw),source:'vietnam-v3'};
+  }
+  const note=specificNote(destination,title,item,raw);
+  const base=generic(destination,title,raw);
+  const summary=note||base.summary;
+  return {title,summary:escSentence(summary),why:escSentence(summary),action:escSentence(base.action),best:base.best||'Flexible',source:note?'vietnam-note':'vietnam-v3'};
 }
-window.TC1VietnamExperienceContent={enrich,destKey,lens,category:cat,ruleFor,profileCount:Object.keys(DEST).length,exactRuleCount:RULES.length,version:'2026-09-13-mekong2'};
+window.TC1VietnamExperienceContent={enrich,destKey,lens,category:cat,ruleFor,profileCount:Object.keys(DEST).length,exactRuleCount:RULES.length,version:'2026-12-08-notes'};
 })();
