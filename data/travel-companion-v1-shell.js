@@ -119,16 +119,21 @@ function pinSlug(s){return String(s||'').toLowerCase().normalize('NFD').replace(
 function pinFor(name){const q=pinSlug(name);const hit=ROUTE_PINS.find(([frag])=>q.includes(frag));return hit?[name,hit[1][0],hit[1][1]]:null;}
 function countryPins(id){return destinations(id).map(d=>pinFor(d.name)).filter(Boolean);}
 function countryTabList(id){const tabs=[['overview','OVERVIEW'],['route','ROUTE'],['map','MAP'],['places','PLACES']];if(id==='laos')tabs.push(['adventure','ADVENTURE PASSPORT'],['food','FOOD PASSPORT'],['prep','PREPARATION']);tabs.push(['saved','SAVED']);return tabs;}
-function mountRouteMap(points,elementId){
- const el=document.getElementById(elementId);if(!el)return;
- if(!points.length){el.style.height='auto';el.textContent='No pins for this route yet.';return;}
- if(!window.L){el.style.height='auto';el.textContent='Map could not load. The stops are listed beside it.';return;}
- const coordinates=points.map(([,lat,lng])=>[lat,lng]);
- const map=coordinates.length===1?L.map(el,{scrollWheelZoom:false}).setView(coordinates[0],8):L.map(el,{scrollWheelZoom:false}).fitBounds(coordinates,{padding:[24,24],maxZoom:11});
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
- if(coordinates.length>1)L.polyline(coordinates,{color:'#8c3b1e',weight:3,opacity:.85}).addTo(map);
- points.forEach(([name,lat,lng],n)=>{L.marker([lat,lng]).addTo(map).bindPopup((n+1)+'. '+name);});
- setTimeout(()=>{try{map.invalidateSize()}catch(e){}},80);
+function routeMapSvg(points,active){
+ if(!points.length)return '<p>No pins for this route yet.</p>';
+ const lats=points.map(p=>p[1]),lngs=points.map(p=>p[2]);
+ let minLa=Math.min(...lats),maxLa=Math.max(...lats),minLn=Math.min(...lngs),maxLn=Math.max(...lngs);
+ if(maxLa-minLa<0.4){minLa-=0.3;maxLa+=0.3;}
+ if(maxLn-minLn<0.4){minLn-=0.3;maxLn+=0.3;}
+ const W=320,H=460,pad=28;
+ const x=ln=>pad+(ln-minLn)/(maxLn-minLn)*(W-pad*2);
+ const y=la=>pad+(maxLa-la)/(maxLa-minLa)*(H-pad*2);
+ const line=points.map((p,i)=>`${i?'L':'M'}${x(p[2]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' ');
+ const dots=points.map((p,i)=>{
+  const on=p[0]===active;
+  return `<g><circle cx="${x(p[2]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${on?8:5}" fill="${on?'#d66a45':'#e2b657'}" stroke="#1b202b" stroke-width="2"/><text x="${(x(p[2])+8).toFixed(1)}" y="${(y(p[1])-8).toFixed(1)}" fill="#fff" font-size="10" font-family="Georgia,serif">${i+1}</text></g>`;
+ }).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Route map"><rect width="${W}" height="${H}" fill="#171c27"/><path d="${line}" fill="none" stroke="#ffffff66" stroke-width="2" stroke-linejoin="round"/><g>${dots}</g></svg>`;
 }
 
 const LAOS_DATES = { entry: '2027-03-29', festivalStart: '2027-04-10', festivalEnd: '2027-04-21', northEnd: '2027-05-02', departure: '2027-05-23' };
@@ -273,7 +278,8 @@ async function renderCountry(id,tab='overview'){
   body=`<div class="tc1Section"><div class="tc1Head"><h2>Route</h2><small>${cc.places} places</small></div></div>${groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div><div class="tc1RouteCard" style="margin:0 0 14px"><div class="tc1RouteLine">${a.map(({d,i})=>`<div class="tc1RouteStop"><b>${String(i+1).padStart(2,'0')} · ${esc(d.name)}</b><br><small>${esc(stayLabel(d))}</small></div>`).join('')}</div></div></div>`).join('')}`;
   if(laos)body+=laosRoute();
  }else if(tab==='map'){
-  body=`<div class="tc1Section"><div class="tc1Head"><h2>Map</h2><small>Approximate pins, in route order</small></div><div id="tc1-country-map" style="height:420px;border-radius:18px;overflow:hidden;background:#d7cbb8"></div><p class="tc1Context">Same route, in order. The line is straight between stops, not the road.</p>${groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div>${a.map(({d,i})=>`<button class="tc1Place" data-open-dest="${i}"><span class="tc1PlaceCopy"><small>${String(i+1).padStart(2,'0')}</small><h3>${esc(d.name)}</h3></span></button>`).join('')}</div>`).join('')}</div>`;
+  const pins=countryPins(id);
+  body=`<div class="tc1Section"><div class="tc1Head"><h2>Map</h2><small>${cc.places} places</small></div></div><div class="tc1RouteCard"><div class="tc1Scope" style="color:#fff">Route map</div><h3>${esc(c.name)}</h3><div class="tc1MapFrame">${routeMapSvg(pins)}</div><p>Numbers follow the route. The line is the order of the trip, not the road.</p></div>${groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div>${a.map(({d,i})=>{const its=getItems(id,i);return `<button class="tc1Place" data-open-dest="${i}">${photoDiv(id,d.name,'tc1PlacePhoto')}<span class="tc1PlaceCopy"><small>${String(i+1).padStart(2,'0')} · ${esc(stayLabel(d))}</small><h3>${esc(d.name)}</h3><p>${esc(d.context||d.summary||'')}</p></span></button>`}).join('')}</div>`).join('')}`;
  }else if(tab==='places'){
   body=groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div>${a.map(({d,i})=>{const its=getItems(id,i),must=its.filter(x=>(x.tags||[]).includes('Must Do')||x.tier==='S+'||x.tier==='S').length;return `<button class="tc1Place" data-open-dest="${i}">${photoDiv(id,d.name,'tc1PlacePhoto')}<span class="tc1PlaceCopy"><small>${String(i+1).padStart(2,'0')} · ${esc(stayLabel(d))}</small><h3>${esc(d.name)}</h3><p>${esc(d.context||d.summary||d.orientation?.comeFor||its[0]?.summary||'Open this stop to see the complete experience bank.')}</p><span class="tc1Counts"><span>✦ ${its.length} experiences</span><span>🔥 ${must} priority</span>${status(id,i)}</span></span></button>`}).join('')}</div>`).join('');
  }else{
@@ -281,7 +287,6 @@ async function renderCountry(id,tab='overview'){
  }
  setApp(`<section class="tc1Screen"><div class="tc1CountryHero" style="background-image:url('${esc(img)}')">${topButtons('data-back-main')}<div class="tc1CountryBody"><div class="tc1Scope" style="color:#fff">${FLAGS2[id]||''} Country chapter</div><h1>${esc(c.name.toUpperCase())}</h1><p>${esc(INTRO[id]||c.subtitle||'')}</p><div class="tc1CountryStats"><div class="tc1CountryStat"><strong>${cc.places}</strong><small>Places</small></div><div class="tc1CountryStat"><strong>${cc.experiences}+</strong><small>Experiences</small></div><div class="tc1CountryStat"><strong>${laos?laosNights(state.laos2027?.entry||LAOS_DATES.entry,state.laos2027?.departure||LAOS_DATES.departure):destinations(id).reduce((n,d)=>n+(parseFloat(String(d.stay||0))||0),0)+'+'}</strong><small>Route nights</small></div></div></div></div>${localTabs(countryTabList(id),tab)}${body}${drawer()}</section>`);
  if(laos)wireLaosCountry(tab);
- if(tab==='map')mountRouteMap(countryPins(id),'tc1-country-map');
  document.querySelectorAll('[data-local-tab]').forEach(b=>b.onclick=()=>renderCountry(id,b.dataset.localTab));
  document.querySelectorAll('[data-open-dest]').forEach(b=>b.onclick=()=>renderDestination(id,Number(b.dataset.openDest),'overview'));
 }
@@ -355,7 +360,6 @@ document.querySelectorAll('[data-rate-deck]').forEach(b=>b.onclick=()=>renderRat
  wireExperienceActions(id,i,tab,filter,passType);
  wirePassport(id,i,passType);
  document.querySelectorAll('[data-neighbour]').forEach(b=>b.onclick=()=>renderDestination(id,Number(b.dataset.neighbour),'map'));
- if(tab==='map')mountRouteMap(countryPins(id),'tc1-dest-map');
 }
 function ratingFacts(it){
  const r=it?.raw||{};
@@ -406,7 +410,7 @@ function wirePassport(id,i,type){
  document.querySelectorAll('[data-food-tried]').forEach(b=>b.onclick=()=>{const it=foodPassportItems(id,i).find(x=>(x.dishId||x.id)===b.dataset.foodTried);if(it){toggleFoodTried(id,i,it);renderDestination(id,i,'food','All','food')}});
  document.querySelectorAll('[data-food-save]').forEach(b=>b.onclick=()=>{const it=foodPassportItems(id,i).find(x=>(x.dishId||x.id)===b.dataset.foodSave);if(it){toggleFoodSaved(id,i,it);renderDestination(id,i,'food','All','food')}});
 }
-function mapView(id,i){const ds=destinations(id),prev=ds[i-1],next=ds[i+1],d=ds[i];return `<div class="tc1MapPanel"><div id="tc1-dest-map" style="height:360px;border-radius:18px;overflow:hidden;background:#d7cbb8"></div><div class="tc1MapCard"><div class="tc1Scope" style="color:#fff">Route context</div><h2>${esc(d.name)}</h2><p>Browsing the map does not change where you are. Pins are approximate.</p><div class="tc1MapNeighbours">${prev?`<button data-neighbour="${i-1}">← ${esc(prev.name)}</button>`:''}<button disabled>● ${esc(d.name)}</button>${next?`<button data-neighbour="${i+1}">${esc(next.name)} →</button>`:''}</div></div></div>`}
+function mapView(id,i){const ds=destinations(id),prev=ds[i-1],next=ds[i+1],d=ds[i],pins=countryPins(id);return `<div class="tc1MapPanel"><div class="tc1MapCard"><div class="tc1Scope" style="color:#fff">Route context</div><h2>${esc(d.name)}</h2><div class="tc1MapFrame">${routeMapSvg(pins,d.name)}</div><p>The highlighted number is this stop. Looking at the map does not change where you are.</p><div class="tc1MapNeighbours">${prev?`<button data-neighbour="${i-1}">← ${esc(prev.name)}</button>`:''}<button disabled>● ${esc(d.name)}</button>${next?`<button data-neighbour="${i+1}">${esc(next.name)} →</button>`:''}</div></div></div>`}
 function hcmExtra(title){try{if(typeof HCMC30==='undefined')return null;const n=slug(title);return HCMC30.find(x=>slug(x.title)===n||n.includes(slug(x.title))||slug(x.title).includes(n))||null}catch(e){return null}}
 async function renderDetail(id,i,j){await readyCountry(id);const d=destinations(id)[i],it=getItems(id,i).find(x=>x.index===j);if(!it)return renderDestination(id,i,'experiences');V.last='detail';const extra=id==='vietnam'&&i===0?hcmExtra(it.title):null,raw=it.raw||{},facts=[['Priority',it.tier||'Saved'],['Booking',it.booking||raw.booking||it.flags?.join(' · ')||'Usually flexible'],['Time',it.time||extra?.time||raw.time||raw.duration||'Flexible'],['Indicative cost',it.cost||extra?.cost||raw.cost||'Check locally'],['Best time',it.best||extra?.best||raw.best||'Depends on conditions'],['Content value',raw.content||'Optional']];const attrs='class="tc1DetailHero tc1DetailTextHero"';setApp(`<section class="tc1Screen"><div ${attrs}>${topButtons(`data-back-dest="${id}:${i}"`)}<div class="tc1DetailTitle"><div class="tc1Scope" style="color:#fff">${esc(d.name)} · ${esc((it.tags||[]).slice(0,2).join(' · ')||it.tier||'Experience')}</div><h1>${esc(it.title)}</h1><p>${esc(it.summary||'')}</p></div></div><div class="tc1DetailBody"><div class="tc1DetailBlock"><h2>Why go</h2><p>${esc(it.why||it.summary||d.context||d.summary||'This experience is part of the saved destination bank.')}</p></div>${it.action?`<div class="tc1DetailBlock"><h2>What you'll actually do</h2><p>${esc(it.action)}</p></div>`:''}${extra?.do?.length?`<div class="tc1DetailBlock"><h2>Do</h2><ul>${extra.do.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}<div class="tc1DetailBlock"><h2>Good to know</h2><div class="tc1FactGrid">${facts.map(([a,b])=>`<div class="tc1Fact"><small>${esc(a)}</small><b>${esc(b)}</b></div>`).join('')}</div></div>${d.context?``:''}<div class="tc1DetailActions"><button class="save" data-detail-save>${hasState('saved',id,i,it,j)?'♥ SAVED':'♡ SAVE'}</button><button class="done" data-detail-done>${hasState('done',id,i,it,j)?'✓ COMPLETED':'MARK COMPLETE'}</button></div></div>${drawer()}</section>`);document.querySelector('[data-back-dest]').onclick=()=>renderDestination(id,i,'experiences');document.querySelector('[data-detail-save]').onclick=()=>{toggleSaved(id,i,it,j);renderDetail(id,i,j)};document.querySelector('[data-detail-done]').onclick=()=>{toggleDone(id,i,it,j);renderDetail(id,i,j)};}
 
