@@ -271,95 +271,6 @@ function wireLaosCountry(tab){
  }
 }
 
-const VN_HUBS=[
- {region:'Coconut country',nights:2,items:[{m:'ben-tre',kind:'Bed',how:'Cycle the coconut villages. Flat, 15–25 km, out before the heat.'}]},
- {region:'Khmer country',nights:2,items:[{m:'tra-vinh',kind:'Bed',how:'Cycle temples within about 10 km. Book a xe ôm for the farther ones.'}]},
- {region:'River islands',nights:3,items:[
-   {m:'vinh-long',kind:'Bed',how:'An Bình is the cycle day. Mang Thít is close enough to cycle.'},
-   {m:'cai-be',kind:'Taxi day',how:'About an hour. Seeing it and coming back is a full day. Dawn on the water means leaving at 4am.'},
-   {m:'sa-dec',kind:'Taxi day',how:'About an hour each way. Walk the town. Not a bike day in the heat.'}
- ]},
- {region:'Floating markets',nights:2,items:[
-   {m:'can-tho',kind:'Bed',how:'Cái Răng and Phong Điền are boat mornings. Book the boat the day before.'},
-   {m:'long-xuyen',kind:'On the way',how:'See it on the ride to Châu Đốc. Do not come back to Cần Thơ.'}
- ]},
- {region:'Seven Mountains',nights:3,items:[
-   {m:'chau-doc',kind:'Bed',how:'Núi Sam is a short cycle.'},
-   {m:'tra-su',kind:'Booked car',how:'About half an hour. Do not cycle the highway. Book the return.'},
-   {m:'tinh-bien',kind:'Booked car',how:'Tịnh Biên is a half day. Tri Tôn and the mountains are a full day with a driver.'}
- ]},
- {region:'Nam Du boat',nights:1,items:[{m:'rach-gia',kind:'Transit',how:'One night, and only if the Nam Du boat leaves at 7:30.'}]},
- {region:'Nam Du',nights:2,items:[{m:'nam-du',kind:'Bed',how:'Morning boat from Rạch Giá, about 2.5 hours. Sleep here. The return arrives around midday.'}]},
- {region:'Limestone coast',nights:2,items:[
-   {m:'ha-tien',kind:'Bed',how:'Mũi Nai and Thạch Động are short. Ferry to Phú Quốc is about 1.5 hours.'},
-   {m:'kien-luong',kind:'Taxi day',how:'Agree the return in Hà Tiên. Grab is thin out there.'}
- ]},
- {region:'Phú Quốc',nights:4,items:[{m:'phu-quoc',kind:'Bed',how:'Scuba stays. Fly out. There is no confirmed boat to Nam Du.'}]},
- {region:'Khmer coast',nights:1,items:[{m:'bac-lieu',kind:'Bed',how:'Ghositaram. Sóc Trăng is lunch on the way to the Trần Đề boat.'}]},
- {region:'Côn Đảo',nights:3,items:[{m:'con-dao',kind:'Bed',how:'Trần Đề boat, about 2.5 hours, or fly. Do not plan on the Vũng Tàu ferry.'}]},
- {region:'Vũng Tàu',nights:1,items:[{m:'vung-tau',kind:'Bed',how:'After Côn Đảo, via Ho Chi Minh City.'}]},
- {region:'Cát Tiên',nights:1,items:[{m:'cat-tien',kind:'Bed',how:'Own night. The gibbons start before dawn.'}]}
-];
-function planVietnam(ds){
- const claimed=new Map();
- VN_HUBS.forEach((h,hi)=>h.items.forEach((item,ii)=>{
-  ds.forEach((d,i)=>{if(claimed.has(i))return;if(pinSlug(d.name).includes(item.m))claimed.set(i,{hi,ii,item,h});});
- }));
- const lead=[],loose=[],rest=[];
- ds.forEach((d,i)=>{
-  if(claimed.has(i))return;
-  const q=pinSlug(d.name);
-  if(q.includes('ho-chi-minh-city'))lead.push({d,i});
-  else if(/dong-xoai|gia-nghia|da-lat|buon-ma|yok-don|lak-lake|pleiku|kon-tum|mang-den|kham-duc|dong-giang|a-luoi|khe-sanh|ho-chi-minh-road|quy-nhon|phu-yen|nha-trang|hoi-an|da-nang|hai-van|hue|bach-ma|phong-nha|hang-en|ninh-binh|pu-luong|ha-noi|ha-long|cat-ba|ba-be|cao-bang|ha-giang|hoang-su|mu-cang|bac-ha|sa-pa|y-ty/.test(q))rest.push({d,i});
-  else loose.push({d,i});
- });
- const hubs=VN_HUBS.map((h,hi)=>({...h,members:[...claimed.entries()].filter(([,v])=>v.hi===hi).map(([i,v])=>({d:ds[i],i,...v})).sort((a,b)=>a.ii-b.ii)})).filter(h=>h.members.length);
- const spine=[];
- lead.forEach(x=>spine.push(x));
- hubs.forEach(h=>{const bed=h.members.find(m=>m.item.kind==='Bed'||m.item.kind==='Transit')||h.members[0];spine.push({d:bed.d,i:bed.i,hub:h});});
- loose.forEach(x=>spine.push(x));
- rest.forEach(x=>spine.push(x));
- return {lead,hubs,loose,rest,spine};
-}
-function vietnamRole(id,i){
- if(id!=='vietnam')return null;
- const hit=planVietnam(destinations(id)).hubs.flatMap(h=>h.members).find(m=>m.i===i);
- return hit||null;
-}
-function vietnamNights(id){
- const plan=planVietnam(destinations(id));
- return plan.hubs.reduce((n,h)=>n+h.nights,0)+plan.lead.concat(plan.loose,plan.rest).reduce((n,x)=>n+(parseFloat(String(x.d.stay||0))||0),0);
-}
-function hubInner(h){
- return h.members.map(m=>`<button data-open-dest="${m.i}"><span class="tc1HubKind">${esc(m.item.kind)}</span>${esc(m.d.name)}<small>${esc(m.item.how)}</small></button>`).join('');
-}
-function vietnamRouteBody(){
- const plan=planVietnam(destinations('vietnam'));
- let n=0;const num=()=>String(++n).padStart(2,'0');
- const plain=x=>`<div class="tc1RouteStop"><button data-open-dest="${x.i}"><b>${num()} · ${esc(x.d.name)}</b><br><small>${esc(stayLabel(x.d))}</small></button></div>`;
- const hub=h=>{const bed=h.members.find(m=>m.item.kind==='Bed'||m.item.kind==='Transit')||h.members[0];return `<details class="tc1Hub"><summary class="tc1RouteStop"><b>${num()} · ${esc(bed.d.name)}</b><br><small>${esc(h.region)} · ${h.nights} night${h.nights===1?'':'s'} · ${h.members.length} place${h.members.length===1?'':'s'}</small></summary><div class="tc1HubBody">${hubInner(h)}</div></details>`;};
- return `<div class="tc1Section"><div class="tc1Head"><h2>Route</h2><small>${plan.spine.length} beds and stops</small></div><p class="tc1Context">The line is where you sleep. Open a bed for the day trips.</p></div><div class="tc1Region"><div class="tc1RegionLabel">South and Mekong</div><div class="tc1RouteCard" style="margin:0 0 14px"><div class="tc1RouteLine">${plan.lead.map(plain).join('')}${plan.hubs.map(hub).join('')}${plan.loose.map(plain).join('')}</div></div></div>${plan.rest.length?`<div class="tc1Region"><div class="tc1RegionLabel">Onward</div><div class="tc1RouteCard" style="margin:0 0 14px"><div class="tc1RouteLine">${plan.rest.map(plain).join('')}</div></div></div>`:''}`;
-}
-function vietnamPlaceButton(id,d,i,label){
- const its=getItems(id,i),must=its.filter(x=>(x.tags||[]).includes('Must Do')||x.tier==='S+'||x.tier==='S').length;
- const role=vietnamRole(id,i);const bed=role&&(role.item.kind==='Bed'||role.item.kind==='Transit');
- return `<button class="tc1Place${bed?' tc1Bed':''}" data-open-dest="${i}">${photoDiv(id,d.name,'tc1PlacePhoto')}<span class="tc1PlaceCopy"><small>${esc(label||stayLabel(d,id,i))}</small><h3>${esc(d.name)}</h3><p>${esc(role?role.item.how:(d.context||d.summary||d.orientation?.comeFor||its[0]?.summary||'Open this stop to see the complete experience bank.'))}</p><span class="tc1Counts"><span>✦ ${its.length} experiences</span><span>🔥 ${must} priority</span>${status(id,i)}</span></span></button>`;
-}
-function vietnamPlacesBody(){
- const id='vietnam',plan=planVietnam(destinations(id));
- const hubs=plan.hubs.map(h=>`<details class="tc1Hub tc1HubLight"><summary><b>${esc((h.members.find(m=>m.item.kind==='Bed'||m.item.kind==='Transit')||h.members[0]).d.name)}</b><small>${esc(h.region)} · ${h.nights} night${h.nights===1?'':'s'} · ${h.members.length} place${h.members.length===1?'':'s'}</small></summary><div class="tc1HubPlaces">${h.members.map(m=>vietnamPlaceButton(id,m.d,m.i,m.item.kind==='Bed'||m.item.kind==='Transit'?h.nights+' night'+(h.nights===1?'':'s'):m.item.kind)).join('')}</div></details>`).join('');
- const rest=groupedPlaces(id).map(([r,a])=>{const rows=a.filter(({i})=>plan.rest.some(x=>x.i===i)||plan.lead.some(x=>x.i===i)||plan.loose.some(x=>x.i===i));if(!rows.length)return '';return `<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div>${rows.map(({d,i})=>vietnamPlaceButton(id,d,i)).join('')}</div>`;}).join('');
- return `<div class="tc1Region"><div class="tc1RegionLabel">South and Mekong</div>${plan.lead.map(({d,i})=>vietnamPlaceButton(id,d,i)).join('')}${hubs}${plan.loose.map(({d,i})=>vietnamPlaceButton(id,d,i)).join('')}</div>${rest}`;
-}
-function vietnamMapBody(c){
- const id='vietnam',plan=planVietnam(destinations(id));
- const row=(d,i,small)=>`<button class="tc1Place" data-open-dest="${i}">${photoDiv(id,d.name,'tc1PlacePhoto')}<span class="tc1PlaceCopy"><small>${esc(small)}</small><h3>${esc(d.name)}</h3></span></button>`;
- const hubs=plan.hubs.map(h=>{const bed=(h.members.find(m=>m.item.kind==='Bed'||m.item.kind==='Transit')||h.members[0]);return `<details class="tc1Hub tc1HubLight"><summary><b>${esc(bed.d.name)}</b><small>${esc(h.region)} · ${h.nights} night${h.nights===1?'':'s'}</small></summary><div class="tc1HubPlaces">${h.members.map(m=>row(m.d,m.i,m.item.kind)).join('')}</div></details>`;}).join('');
- const lead=plan.lead.map(x=>row(x.d,x.i,stayLabel(x.d))).join('');
- const onward=plan.rest.map(x=>row(x.d,x.i,stayLabel(x.d))).join('');
- return `<div class="tc1Section"><div class="tc1Head"><h2>Map</h2><small>${plan.spine.length} beds and stops</small></div></div>${routeMapArt(id,countryPins(id),null,c.name)}<div class="tc1Region"><div class="tc1RegionLabel">South and Mekong</div>${lead}${hubs}${plan.loose.map(x=>row(x.d,x.i,stayLabel(x.d))).join('')}</div>${onward?`<div class="tc1Region"><div class="tc1RegionLabel">Onward</div>${onward}</div>`:''}`;
-}
-
 async function renderCountry(id,tab='overview'){
  await readyCountry(id);V.country=id;V.dest=null;V.countryTab=tab;V.last='country';const c=country(id),cc=countryCounts(id),img=countryImage(id),groups=groupedPlaces(id);
  const laos=id==='laos'&&window.TCLaos2027;
@@ -370,17 +281,17 @@ async function renderCountry(id,tab='overview'){
  else if(tab==='overview'){
   body=`<div class="tc1Section"><div class="tc1Head"><h2>Your ${esc(c.name)}</h2><small>${esc(COUNTRY_DATES[id]||'2027')}</small></div><p class="tc1Context">${esc(INTRO[id]||c.subtitle||'')}</p>${laos?'<button class="btn primary" data-local-tab="route">Open provisional itinerary · 4 protected experiences</button>':''}<div class="tc1RouteCard"><div class="tc1Scope" style="color:#fff">Route story</div><h3>${groups.length} route ${groups.length===1?'chapter':'chapters'}</h3><div class="tc1RouteLine">${groups.map(([r])=>`<div class="tc1RouteStop">${esc(r)}</div>`).join('')}</div></div></div>`;
  }else if(tab==='route'){
-  body=id==='vietnam'?vietnamRouteBody():`<div class="tc1Section"><div class="tc1Head"><h2>Route</h2><small>${cc.places} places</small></div></div>${groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div><div class="tc1RouteCard" style="margin:0 0 14px"><div class="tc1RouteLine">${a.map(({d,i})=>`<div class="tc1RouteStop"><b>${String(i+1).padStart(2,'0')} · ${esc(d.name)}</b><br><small>${esc(stayLabel(d))}</small></div>`).join('')}</div></div></div>`).join('')}`;
+  body=`<div class="tc1Section"><div class="tc1Head"><h2>Route</h2><small>${cc.places} places</small></div></div>${groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div><div class="tc1RouteCard" style="margin:0 0 14px"><div class="tc1RouteLine">${a.map(({d,i})=>`<div class="tc1RouteStop"><b>${String(i+1).padStart(2,'0')} · ${esc(d.name)}</b><br><small>${esc(stayLabel(d))}</small></div>`).join('')}</div></div></div>`).join('')}`;
   if(laos)body+=laosRoute();
  }else if(tab==='map'){
-  if(id==='vietnam')body=vietnamMapBody(c);
-  else {const pins=countryPins(id);body=`<div class="tc1Section"><div class="tc1Head"><h2>Map</h2><small>${cc.places} places</small></div></div>${routeMapArt(id,pins,null,c.name)}${groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div>${a.map(({d,i})=>`<button class="tc1Place" data-open-dest="${i}">${photoDiv(id,d.name,'tc1PlacePhoto')}<span class="tc1PlaceCopy"><small>${String(i+1).padStart(2,'0')} · ${esc(stayLabel(d))}</small><h3>${esc(d.name)}</h3><p>${esc(d.context||d.summary||'')}</p></span></button>`).join('')}</div>`).join('')}`;}
+  const pins=countryPins(id);
+  body=`<div class="tc1Section"><div class="tc1Head"><h2>Map</h2><small>${cc.places} places</small></div></div>${routeMapArt(id,pins,null,c.name)}${groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div>${a.map(({d,i})=>{const its=getItems(id,i);return `<button class="tc1Place" data-open-dest="${i}">${photoDiv(id,d.name,'tc1PlacePhoto')}<span class="tc1PlaceCopy"><small>${String(i+1).padStart(2,'0')} · ${esc(stayLabel(d))}</small><h3>${esc(d.name)}</h3><p>${esc(d.context||d.summary||'')}</p></span></button>`}).join('')}</div>`).join('')}`;
  }else if(tab==='places'){
-  body=id==='vietnam'?vietnamPlacesBody():groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div>${a.map(({d,i})=>{const its=getItems(id,i),must=its.filter(x=>(x.tags||[]).includes('Must Do')||x.tier==='S+'||x.tier==='S').length;return `<button class="tc1Place" data-open-dest="${i}">${photoDiv(id,d.name,'tc1PlacePhoto')}<span class="tc1PlaceCopy"><small>${String(i+1).padStart(2,'0')} · ${esc(stayLabel(d))}</small><h3>${esc(d.name)}</h3><p>${esc(d.context||d.summary||d.orientation?.comeFor||its[0]?.summary||'Open this stop to see the complete experience bank.')}</p><span class="tc1Counts"><span>✦ ${its.length} experiences</span><span>🔥 ${must} priority</span>${status(id,i)}</span></span></button>`}).join('')}</div>`).join('');
-}else{
+  body=groups.map(([r,a])=>`<div class="tc1Region"><div class="tc1RegionLabel">${esc(r)}</div>${a.map(({d,i})=>{const its=getItems(id,i),must=its.filter(x=>(x.tags||[]).includes('Must Do')||x.tier==='S+'||x.tier==='S').length;return `<button class="tc1Place" data-open-dest="${i}">${photoDiv(id,d.name,'tc1PlacePhoto')}<span class="tc1PlaceCopy"><small>${String(i+1).padStart(2,'0')} · ${esc(stayLabel(d))}</small><h3>${esc(d.name)}</h3><p>${esc(d.context||d.summary||d.orientation?.comeFor||its[0]?.summary||'Open this stop to see the complete experience bank.')}</p><span class="tc1Counts"><span>✦ ${its.length} experiences</span><span>🔥 ${must} priority</span>${status(id,i)}</span></span></button>`}).join('')}</div>`).join('');
+ }else{
   const saved=countryEntries(id).filter(x=>x.saved),savedFood=foodSavedEntries(id);body=(saved.length||savedFood.length)?`<div class="tc1GlobalList">${saved.map(globalCard).join('')}${savedFood.map(foodGlobalCard).join('')}</div>`:`<div class="tc1Empty">Nothing saved in ${esc(c.name)} yet. Saving an experience or passport item will place it here without removing it from its destination.</div>`;
  }
- setApp(`<section class="tc1Screen"><div class="tc1CountryHero" style="background-image:url('${esc(img)}')">${topButtons('data-back-main')}<div class="tc1CountryBody"><div class="tc1Scope" style="color:#fff">${FLAGS2[id]||''} Country chapter</div><h1>${esc(c.name.toUpperCase())}</h1><p>${esc(INTRO[id]||c.subtitle||'')}</p><div class="tc1CountryStats"><div class="tc1CountryStat"><strong>${cc.places}</strong><small>Places</small></div><div class="tc1CountryStat"><strong>${cc.experiences}+</strong><small>Experiences</small></div><div class="tc1CountryStat"><strong>${laos?laosNights(state.laos2027?.entry||LAOS_DATES.entry,state.laos2027?.departure||LAOS_DATES.departure):(id==='vietnam'?vietnamNights(id):destinations(id).reduce((n,d)=>n+(parseFloat(String(d.stay||0))||0),0))+'+'}</strong><small>Route nights</small></div></div></div></div>${localTabs(countryTabList(id),tab)}${body}${drawer()}</section>`);
+ setApp(`<section class="tc1Screen"><div class="tc1CountryHero" style="background-image:url('${esc(img)}')">${topButtons('data-back-main')}<div class="tc1CountryBody"><div class="tc1Scope" style="color:#fff">${FLAGS2[id]||''} Country chapter</div><h1>${esc(c.name.toUpperCase())}</h1><p>${esc(INTRO[id]||c.subtitle||'')}</p><div class="tc1CountryStats"><div class="tc1CountryStat"><strong>${cc.places}</strong><small>Places</small></div><div class="tc1CountryStat"><strong>${cc.experiences}+</strong><small>Experiences</small></div><div class="tc1CountryStat"><strong>${laos?laosNights(state.laos2027?.entry||LAOS_DATES.entry,state.laos2027?.departure||LAOS_DATES.departure):destinations(id).reduce((n,d)=>n+(parseFloat(String(d.stay||0))||0),0)+'+'}</strong><small>Route nights</small></div></div></div></div>${localTabs(countryTabList(id),tab)}${body}${drawer()}</section>`);
  if(laos)wireLaosCountry(tab);
  document.querySelectorAll('[data-local-tab]').forEach(b=>b.onclick=()=>renderCountry(id,b.dataset.localTab));
  document.querySelectorAll('[data-open-dest]').forEach(b=>b.onclick=()=>renderDestination(id,Number(b.dataset.openDest),'overview'));
@@ -428,7 +339,7 @@ function scheduleModel(id,i,mode){const all=planItems(id,i),days=mode==='custom'
 function scheduleCommand(id,i,j,cmd,mode){const it=getItems(id,i).find(x=>x.index===j);if(!it||(it.raw?.protectedLaos&&['remove','swap'].includes(cmd)))return;const model=scheduleModel(id,i,mode),current=model.selected.findIndex(x=>x.index===j),assigned=planState(id,i,it).day||Math.floor(Math.max(0,current)/3)+1;if(cmd==='keep')setPlanState(id,i,it,{status:'keep'});else if(cmd==='remove')setPlanState(id,i,it,{status:'remove',day:null});else if(cmd==='move')setPlanState(id,i,it,{status:'keep',day:assigned%model.days+1});else if(cmd==='swap'){const replacement=model.reserve[0];setPlanState(id,i,it,{status:'swap',day:null});if(replacement)setPlanState(id,i,replacement,{status:'keep',day:assigned})}}
 function scheduleView(id,i,mode='2'){const d=destinations(id)[i],m=scheduleModel(id,i,mode),tabs=[['1','1 DAY'],['2','2 DAYS'],['3','3 DAYS'],['custom','BUILD MY OWN']],byDay=Array.from({length:m.days},()=>[]);m.selected.forEach((it,n)=>{const st=planState(id,i,it),day=Math.max(1,Math.min(m.days,st.day||Math.floor(n/3)+1));byDay[day-1].push(it)});return `<div class="tc1Plan"><div class="tc1PassHead"><h2>Proposed schedule</h2><p>Built from your ratings first, then the locked priority. Adjust it without changing Saved, Done or your ratings.</p></div><div class="tc1PlanModes">${tabs.map(([k,l])=>`<button class="${mode===k?'on':''}" data-plan-mode="${k}">${l}</button>`).join('')}</div>${byDay.map((items,di)=>`<section class="tc1PlanDay"><div class="tc1Scope">DAY ${di+1}</div>${items.length?items.map(it=>{const st=planState(id,i,it);return `<article class="tc1PlanItem"><div><small>${esc((it.tags||[]).slice(0,2).join(' · ')||it.tier||'Experience')}</small><h3>${esc(it.title)}</h3><p>${esc(it.summary)}</p></div><div class="tc1PlanActions"><button class="${st.status==='keep'?'on':''}" data-plan-action="keep" data-plan-exp="${it.index}">KEEP</button><button data-plan-action="swap" data-plan-exp="${it.index}">SWAP</button><button data-plan-action="move" data-plan-exp="${it.index}">MOVE</button><button data-plan-action="remove" data-plan-exp="${it.index}">REMOVE</button></div></article>`}).join(''):'<div class="tc1Empty" style="margin:8px 0">Leave this day open.</div>'}</section>`).join('')}${m.reserve.length?`<div class="tc1PlanReserve"><div class="tc1Scope">RESERVE / SWAP IN</div>${m.reserve.slice(0,6).map(it=>`<div>${esc(it.title)}</div>`).join('')}</div>`:''}</div>`}
 function destinationTabs(id,i){return [['overview','OVERVIEW'],['experiences','EXPERIENCES'],['food','FOOD & DRINK'],['plan','PLAN'],['map','MAP']]}
-function stayLabel(d,id,i){const role=(id!=null&&i!=null)?vietnamRole(id,i):null;if(role&&role.item.kind!=='Bed'&&role.item.kind!=='Transit')return role.item.kind;if(role)return role.h.nights+' night'+(role.h.nights===1?'':'s');const s=String(d?.stay||d?.days||'Flexible');return s==='1'?'1 day/night':s==='Flexible'?'Flexible stay':s+' days/nights'}
+function stayLabel(d){const s=String(d?.stay||d?.days||'Flexible');return s==='1'?'1 day/night':s==='Flexible'?'Flexible stay':s+' days/nights'}
 
 async function renderDestination(id,i,tab='overview',filter='All',passType='food'){
  await readyCountry(id);V.country=id;V.dest=i;V.destTab=tab;V.filter=filter;V.passType=passType;V.last='destination';window.TC1BrowseDest=destinations(id)[i]?.name||'';const c=country(id),d=destinations(id)[i];if(!d)return renderCountry(id,'places');const its=getItems(id,i),p=progress(id,i),foods=foodPassportItems(id,i),drinks=id==='vietnam'&&i===0&&typeof SAIGON_DRINK_PASSPORT!=='undefined'?SAIGON_DRINK_PASSPORT:destinationDrinks(id,i),must=its.filter(x=>(x.tags||[]).includes('Must Do')||x.tier==='S+'||x.tier==='S'),miss=(must.length?must:its).filter((it,j)=>!hasState('done',id,i,it,it.index??j)&&!hasState('skip',id,i,it,it.index??j)).slice(0,3),next=nextJourneyDestination(id,i);
@@ -442,7 +353,7 @@ async function renderDestination(id,i,tab='overview',filter='All',passType='food
  else if(tab==='plan')body=scheduleView(id,i,V.planMode);
  else body=mapView(id,i);
  const attrs=id==='vietnam'?`${heroAttrs(id,d.name,'tc1DestHero')}`:`class="tc1DestHero"`;
- setApp(`<section class="tc1Screen"><div ${attrs}>${topButtons(`data-back-country="${id}"`)}<div class="tc1DestBody"><div class="tc1Eyebrow">${FLAGS2[id]||''} ${esc(c.name)} · ${String(i+1).padStart(2,'0')}</div><h1>${esc(d.name.toUpperCase())}</h1><div class="tc1DestMeta">${esc(stayLabel(d,id,i))} · ${its.length} experiences</div>${!isCurrent(id,i)?'<button class="tc1HereButton" data-set-here>I\'M HERE NOW</button>':'<button class="tc1HereButton current" disabled>✓ YOU ARE HERE</button>'}</div></div>${localTabs(destinationTabs(id,i),tab)}${body}${drawer()}</section>`);
+ setApp(`<section class="tc1Screen"><div ${attrs}>${topButtons(`data-back-country="${id}"`)}<div class="tc1DestBody"><div class="tc1Eyebrow">${FLAGS2[id]||''} ${esc(c.name)} · ${String(i+1).padStart(2,'0')}</div><h1>${esc(d.name.toUpperCase())}</h1><div class="tc1DestMeta">${esc(stayLabel(d))} · ${its.length} experiences</div>${!isCurrent(id,i)?'<button class="tc1HereButton" data-set-here>I\'M HERE NOW</button>':'<button class="tc1HereButton current" disabled>✓ YOU ARE HERE</button>'}</div></div>${localTabs(destinationTabs(id,i),tab)}${body}${drawer()}</section>`);
  document.querySelector('[data-back-country]').onclick=()=>renderCountry(id,'places');
  const sh=document.querySelector('[data-set-here]');if(sh)sh.onclick=()=>{setCurrentLocation(id,i);renderDestination(id,i,tab,filter,passType)};
  document.querySelectorAll('[data-local-tab]').forEach(b=>b.onclick=()=>renderDestination(id,i,b.dataset.localTab,'All',b.dataset.localTab==='food'?passType:'food'));
