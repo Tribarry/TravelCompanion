@@ -437,6 +437,11 @@ function destLocalPhoto(q,currentName){
  if(n==='ha tien') return 'assets/images/destinations/ha-tien.jpg';
  if(n==='phu quoc') return 'assets/images/destinations/phu-quoc.jpg';
  if(n==='con dao'||n==='con son') return 'assets/images/destinations/con-dao.jpg';
+ if(/\bcat tien\b/.test(n)) return 'assets/images/destinations/cat-tien.jpg';
+ if(/\bkham duc\b/.test(n)) return 'assets/images/destinations/kham-duc.jpg';
+ if(/\bprao\b/.test(n)) return 'assets/images/destinations/prao.jpg';
+ if(/\bhai van\b/.test(n)) return 'assets/images/destinations/hai-van.jpg';
+ if(n==='y ty'||n.startsWith('y ty ')) return 'assets/images/destinations/y-ty.jpg';
  /* Dest only orders the maps. Never gate a unique title on "I am here" —
   * browsing Sa Đéc while still marked at Cái Bè was dropping the farmer card. */
  const maps=[];
@@ -475,8 +480,13 @@ async function relevantPhoto(q,currentName){
  if(Object.prototype.hasOwnProperty.call(DEST,qn))return destinationPhoto(qn);
  let u=await mappedPhoto(qn,LANDMARKS);if(u)return u;
  u=await mappedPhoto(qn,DISHES);if(u)return u;
- /* Do not fall back to a generic search or the current destination here.
-  * That behaviour was the source of unrelated imagery on experience/passport cards. */
+ /* A card with no specific picture uses its own town, not a blank. */
+ if(currentName && currentName!==qn){
+  const own=destLocalPhoto(currentName,currentName);
+  if(own)return own;
+  const town=await destinationPhoto(currentName);
+  if(town)return town;
+ }
  return '';
 }
 function applyIndex(){
