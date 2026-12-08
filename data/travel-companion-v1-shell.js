@@ -120,8 +120,24 @@ function pinFor(name){const q=pinSlug(name);const hit=ROUTE_PINS.find(([frag])=>
 function countryPins(id){return destinations(id).map(d=>pinFor(d.name)).filter(Boolean);}
 function countryTabList(id){const tabs=[['overview','OVERVIEW'],['route','ROUTE'],['map','MAP'],['places','PLACES']];if(id==='laos')tabs.push(['adventure','ADVENTURE PASSPORT'],['food','FOOD PASSPORT'],['prep','PREPARATION']);tabs.push(['saved','SAVED']);return tabs;}
 const COUNTRY_POSTERS={vietnam:'assets/maps/vietnam-adventure.jpg',laos:'assets/maps/laos-adventure.jpg',cambodia:'assets/maps/cambodia-adventure.jpg',kazakhstan:'assets/maps/kazakhstan-adventure.jpg',kyrgyzstan:'assets/maps/kyrgyzstan-adventure.jpg'};
+function wireMekongPoster(){
+ document.querySelectorAll('[data-open-mekong]').forEach(b=>b.onclick=()=>{
+  const fig=b.closest('.tc1Poster'); if(!fig)return;
+  const img=fig.querySelector('img'); if(!img)return;
+  if(!img.dataset.countrySrc)img.dataset.countrySrc=img.getAttribute('src');
+  img.src='assets/maps/mekong-delta.jpg';
+  img.alt='Mekong Delta A to Z route';
+  fig.classList.add('tc1MekongOpen');
+  fig.querySelectorAll('[data-open-mekong]').forEach(x=>x.hidden=true);
+  let back=fig.querySelector('[data-close-mekong]');
+  if(!back){back=document.createElement('button');back.type='button';back.className='tc1MekongBack';back.dataset.closeMekong='1';back.textContent='← Vietnam map';fig.prepend(back)}
+  back.hidden=false;
+  back.onclick=()=>{img.src=img.dataset.countrySrc;img.alt='Vietnam adventure map';fig.classList.remove('tc1MekongOpen');back.hidden=true;fig.querySelectorAll('[data-open-mekong]').forEach(x=>x.hidden=false)};
+ });
+}
 function routeMapArt(id,pins,active,title){
  const src=COUNTRY_POSTERS[id];
+ if(src&&id==='vietnam')return `<figure class="tc1Poster tc1PosterTap"><img src="${src}" alt="${esc(title||id)} adventure map"><button type="button" class="tc1MekongHit land" data-open-mekong aria-label="Open the Mekong Delta map"></button><button type="button" class="tc1MekongHit label" data-open-mekong aria-label="Open the Mekong Delta map"></button></figure>`;
  if(src)return `<figure class="tc1Poster"><img src="${src}" alt="${esc(title||id)} adventure map"></figure>`;
  return `<div class="tc1RouteCard"><div class="tc1Scope" style="color:#fff">Route map</div><h3>${esc(title||'')}</h3><div class="tc1MapFrame">${routeMapSvg(pins,active)}</div><p>Numbers follow the route. The line is the order of the trip, not the road.</p></div>`;
 }
@@ -295,6 +311,7 @@ async function renderCountry(id,tab='overview'){
  if(laos)wireLaosCountry(tab);
  document.querySelectorAll('[data-local-tab]').forEach(b=>b.onclick=()=>renderCountry(id,b.dataset.localTab));
  document.querySelectorAll('[data-open-dest]').forEach(b=>b.onclick=()=>renderDestination(id,Number(b.dataset.openDest),'overview'));
+ wireMekongPoster();
 }
 
 function destinationFood(id,i){const its=getItems(id,i);return its.filter(x=>(x.tags||[]).some(t=>/food/i.test(t))||/food/i.test(x.raw?.type||''))}
@@ -366,6 +383,7 @@ document.querySelectorAll('[data-rate-deck]').forEach(b=>b.onclick=()=>renderRat
  wireExperienceActions(id,i,tab,filter,passType);
  wirePassport(id,i,passType);
  document.querySelectorAll('[data-neighbour]').forEach(b=>b.onclick=()=>renderDestination(id,Number(b.dataset.neighbour),'map'));
+ wireMekongPoster();
 }
 function ratingFacts(it){
  const r=it?.raw||{};
