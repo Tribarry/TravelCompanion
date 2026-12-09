@@ -187,7 +187,7 @@
     "experiences": [
       [
         "Nong Khiaw",
-        "Overnight mountain camping above the clouds"
+        "Nong Khiaw 2D/1N — the must. One night on the ridge above the cloud"
       ],
       [
         "Nong Khiaw",
