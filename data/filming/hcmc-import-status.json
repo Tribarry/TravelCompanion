@@ -1,5 +1,6 @@
 {
   "status": "blocked",
+  "phase": "1.1",
   "sessionsImported": 0,
   "reason": "The approved HCMC shooting itinerary, with its 26 sessions, dates, story concepts and shot lists, is not in the repository and was not attached to this request. Import stopped. Nothing was reconstructed.",
   "catalogue": {
