@@ -1,41 +1,43 @@
-# Ho Chi Minh City itinerary, taken from the app
+# Ho Chi Minh City itinerary, from your ranks
 
 Branch only. Not on the live site. No shot lists.
 
-## Source
+## What changed
 
-The running page replaces the old Saigon cards with the locked bank. `explode()` in `data/vietnam-live-v021.js` produces 27 cards for Ho Chi Minh City. Their runtime ids are `exp:vietnam:ho-chi-minh-city:live-0` through `live-26`, in that order. The inline card "Tết in Saigon" does not survive that replacement, so it is not in this itinerary.
+The first build treated every card as equal and left VinWonders, the night bus and the water puppets off the calendar. Your saved ranks do the opposite. This rebuild follows `src/data/hcmc-ranks.json`.
 
-The destination stay on the page is `5–7`. This plan uses 7 days, the top of that range. It does not add a day to the Vietnam trip.
+Musts are all on a day. Keens go on a day only when they sit next to a must. A keen that needs its own day or its own evening stays in the file with no date.
 
-Arrival in the trip constraints is 28 Jan 2027. The plan starts that day and ends 3 Feb 2027. Landing time is not known, so 28 Jan is a suggested walking order, not a booking.
+The stay on the page is still 5–7 days. This uses 7, from 28 Jan 2027 to 3 Feb 2027. Tết begins 6 Feb, and the reported public break starts 4 Feb. Staying for Tết is a longer stop than the card allows. That was not added.
 
-Tết begins Saturday 6 Feb 2027. A reported public-sector break runs 4–10 Feb. This plan ends the night of 3 Feb, before that break. Staying in Saigon for Tết means lengthening the stop past the 5–7 days already on the card. That was not done.
+Rừng Sác is a must and “Cần Giờ mangroves + Monkey Island” is a keen, but the live app stores them as one card (`live-26`). One session. The must wins, so the day is kept.
+
+The herbal pharmacy street is on the live list and was not in the rank file. It is unscheduled, not invented as a must.
 
 ## Days
 
-| Date | What | Cards |
-|---|---|---|
-| Thu 28 Jan | District 1, after arrival | Post Office, Notre-Dame, Book Street, 42 Nguyễn Huệ, Nguyễn Huệ at night |
-| Fri 29 Jan | Museums and pagodas | War Remnants, Reunification Palace, Jade Emperor, Tân Định |
-| Sat 30 Jan | Chợ Lớn | Chinatown, Bình Tây, FITO, herbal pharmacy street, Hồ Thị Kỷ at night |
-| Sun 31 Jan | Củ Chi, fixed | The tunnels card, including the optional live-fire range. The range is not booked. |
-| Mon 1 Feb | Food and skyline | District 4, Bến Thành, Landmark 81, motorbike food tour |
-| Tue 2 Feb | Cần Giờ, fixed | One card. Mangroves, Monkey Island, waterways, bat lagoon, Rừng Sác. Not split. |
-| Wed 3 Feb | Last day | Fish sauce, the commando network and bunker as one card, river cruise, Bùi Viện if the cruise ends on time |
+| Date | What |
+|---|---|
+| Thu 28 Jan | Musts. Post Office, Notre-Dame, Tân Định, Bùi Viện if the flight is not late |
+| Fri 29 Jan | Musts. War Remnants, the commando network and bunker, Landmark 81 at dusk |
+| Sat 30 Jan | FITO, the must. Chợ Lớn, Bình Tây and Hồ Thị Kỷ are the keens on the same ground |
+| Sun 31 Jan | VinWonders. The whole day. Not a confirmed ticket |
+| Mon 1 Feb | Cần Giờ and Rừng Sác. The whole day. One card |
+| Tue 2 Feb | Book Street, 42 Nguyễn Huệ, Bến Thành, Nguyễn Huệ, then the night bus |
+| Wed 3 Feb | Fish sauce, Reunification Palace, Jade Emperor, then the river cruise |
 
 Nothing is marked protected. Nothing has been booked.
 
 ## Left unscheduled
 
-These three are in the file with no date, so they are not dropped:
-
-- Water puppet show. Swap it for the river cruise if you prefer.
-- VinWonders Grand Park. It needs most of a day in Thủ Đức, and the two day-trips are already Củ Chi and Cần Giờ.
-- Open-top night bus. Same evening as the cruise and Bùi Viện.
+- Củ Chi. Keen, and it needs a day. The two day-trips are the musts.
+- Motorbike food tour. Keen. The three evenings are already musts.
+- Water puppet show. Keen. Swap it for the cruise if you change your mind. The cruise stays, because it is the must.
+- District 4 food crawl. Keen. It needs a long lunch the must days do not have.
+- Herbal pharmacy street. Not in the rank file.
 
 ## File
 
-`data/filming/hcmc-itinerary-v1.json` is a version 2 store. Every session points at one experience id. There is no filming block.
+`data/filming/hcmc-itinerary-v1.json`
 
-The shooting guide is still not started.
+The shooting guide is still not started. If the ranks on your phone are newer than this file, send them and this gets built again.
