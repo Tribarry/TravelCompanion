@@ -3,7 +3,7 @@
   "projects": [],
   "sessions": [
     {
-      "id": "session:f38928fe-b075-4d78-8374-9baf4fbc46f5",
+      "id": "session:0b7180a9-49ba-4ae2-8a6a-93cddff06eed",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -31,12 +31,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Must. Central Post Office. First stop after you land. Notre-Dame is next door."
+        "logisticsNotes": "Must. Central Post Office. First stop after you land."
       },
       "filming": null
     },
     {
-      "id": "session:4f7d928c-10e3-41ca-852e-0f1236656a55",
+      "id": "session:8023164e-9762-4114-9a93-562c19dc95d7",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -64,12 +64,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Must. Notre-Dame precinct. Check restoration access on the day."
+        "logisticsNotes": "Must. Notre-Dame precinct. Next door. Check restoration access."
       },
       "filming": null
     },
     {
-      "id": "session:348b98c4-bf1b-46b1-8d43-234626333858",
+      "id": "session:51407efd-7391-4a6e-9320-1c030d98faf3",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -97,12 +97,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Must. Tân Định Church. Short ride from the cathedral."
+        "logisticsNotes": "Must. Tân Định Church."
       },
       "filming": null
     },
     {
-      "id": "session:39cefa91-042a-4fae-ac4d-23fc900eee87",
+      "id": "session:4c4b4803-8ddc-459e-a393-73b199ae9f8e",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -130,12 +130,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Must. Bùi Viện. The arrival-night must. Drop it if the flight is late."
+        "logisticsNotes": "Must. Bùi Viện. Drop it if the flight is late."
       },
       "filming": null
     },
     {
-      "id": "session:5824f055-4f9c-4b7f-86b6-a1acf2b72a04",
+      "id": "session:e62340f5-1aa3-49d4-bee6-71f18d2dab97",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -163,12 +163,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 3",
-        "logisticsNotes": "Must. War Remnants Museum. Give it the morning."
+        "logisticsNotes": "Must. War Remnants Museum. The morning."
       },
       "filming": null
     },
     {
-      "id": "session:4de4a682-7d3e-4a80-8708-c9b7e00f8d36",
+      "id": "session:b304a929-bb74-461f-ba6d-5bc7ee60bac0",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -196,12 +196,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Must. Secret Commando network and the individual bunker. One card."
+        "logisticsNotes": "Must. Secret Commando network and the bunker. One card."
       },
       "filming": null
     },
     {
-      "id": "session:3aba6836-b627-491c-9b65-4dab14c19478",
+      "id": "session:10b42dc4-3e53-4465-9c9b-154c6e629310",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -229,12 +229,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "Bình Thạnh",
-        "logisticsNotes": "Must. Landmark 81 for the skyline at dusk."
+        "logisticsNotes": "Must. Landmark 81 at dusk."
       },
       "filming": null
     },
     {
-      "id": "session:4dba1320-70d7-4899-b1e0-04af96e8cd81",
+      "id": "session:5dd185a4-00b6-4a9e-9833-62d27dee90ff",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -267,7 +267,7 @@
       "filming": null
     },
     {
-      "id": "session:a409f675-41d3-4a35-bc26-151bbb3ae9c3",
+      "id": "session:c6052631-c3e7-43e8-b7a1-b0060cbd6f30",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -295,12 +295,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "Chợ Lớn",
-        "logisticsNotes": "Keen. Chợ Lớn Chinatown. You are already in District 5."
+        "logisticsNotes": "Keen. Chợ Lớn. You are already in District 5."
       },
       "filming": null
     },
     {
-      "id": "session:709617af-3b31-4df0-b5a5-f2c5a402de51",
+      "id": "session:1a15920c-b9e1-4dd8-abf5-58ccae069017",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -316,7 +316,7 @@
       "timeZone": "Asia/Ho_Chi_Minh",
       "window": {
         "start": "14:00",
-        "end": "15:30",
+        "end": "15:15",
         "flexible": true
       },
       "kind": "experience",
@@ -333,7 +333,40 @@
       "filming": null
     },
     {
-      "id": "session:5962637f-9ed1-4e23-a005-ab0cd7d1f288",
+      "id": "session:04672a33-d610-4782-b26a-27cb236c3981",
+      "countryId": "vietnam",
+      "destinationId": "ho-chi-minh-city",
+      "experienceIds": [
+        "exp:vietnam:ho-chi-minh-city:live-25"
+      ],
+      "experienceRefs": [
+        {
+          "id": "exp:vietnam:ho-chi-minh-city:live-25",
+          "status": "resolved"
+        }
+      ],
+      "date": "2027-01-30",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "window": {
+        "start": "15:30",
+        "end": "16:30",
+        "flexible": true
+      },
+      "kind": "experience",
+      "fixed": false,
+      "protected": false,
+      "travelStatus": "planned",
+      "productionStatus": "not-required",
+      "source": {
+        "mediaFolder": "",
+        "lightingConditions": "",
+        "mapZone": "Chợ Lớn",
+        "logisticsNotes": "Not ranked. Herbal pharmacy street. Same neighbourhood as FITO. It was not in the rank file."
+      },
+      "filming": null
+    },
+    {
+      "id": "session:d28ea936-74ed-4bf4-b555-4a3b0fcf0dd8",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -366,7 +399,7 @@
       "filming": null
     },
     {
-      "id": "session:ab21b294-eab0-4457-aa24-d389e4391785",
+      "id": "session:2e74de60-aad7-4d65-91af-db6784811f94",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -381,7 +414,7 @@
       "date": "2027-01-31",
       "timeZone": "Asia/Ho_Chi_Minh",
       "window": {
-        "start": "09:00",
+        "start": "08:30",
         "end": "17:00",
         "flexible": false
       },
@@ -393,13 +426,13 @@
       "source": {
         "mediaFolder": "",
         "lightingConditions": "",
-        "mapZone": "Thủ Đức",
-        "logisticsNotes": "Must. VinWonders Grand Park. A whole day out of the centre. Not a confirmed ticket."
+        "mapZone": "Quận 9",
+        "logisticsNotes": "Must. VinWonders Grand Park, Nguyễn Xiển, Long Thạnh Mỹ. The listing says 4–6 hours inside the park. The window includes the ride from District 1. Shown from AUD 5.85 in Dec 2026, not a 2027 price. Not a confirmed ticket."
       },
       "filming": null
     },
     {
-      "id": "session:f7d50aef-5840-4580-8ed7-72fca24505e5",
+      "id": "session:9bcd722e-8dd4-4ab2-986b-70b8ff70e780",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -427,12 +460,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "Cần Giờ",
-        "logisticsNotes": "Must. One card: Rừng Sác, the mangroves, Monkey Island, the waterways and the bat lagoon. Rừng Sác is the must, so the day is kept. Not split."
+        "logisticsNotes": "Must. One card: Rừng Sác, mangroves, Monkey Island, waterways, bat lagoon. Rừng Sác is the must."
       },
       "filming": null
     },
     {
-      "id": "session:2a7221e3-802a-4d8f-91fb-0066e99af1fe",
+      "id": "session:70ca0317-0e7c-4630-a2df-993254394f4f",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -448,7 +481,7 @@
       "timeZone": "Asia/Ho_Chi_Minh",
       "window": {
         "start": "10:00",
-        "end": "11:30",
+        "end": "11:15",
         "flexible": true
       },
       "kind": "experience",
@@ -465,7 +498,7 @@
       "filming": null
     },
     {
-      "id": "session:babc33fe-d290-40bd-8fe1-6a692a87a5d9",
+      "id": "session:568708b0-8589-44ac-9059-97b979d9499a",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -493,12 +526,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Keen. 42 Nguyễn Huệ Café Apartment. Same block."
+        "logisticsNotes": "Keen. 42 Nguyễn Huệ Café Apartment."
       },
       "filming": null
     },
     {
-      "id": "session:a443e65c-9be3-4bad-bb85-aee91d72355b",
+      "id": "session:d0fd913a-edb1-4b40-8cdc-43bed3982601",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -513,8 +546,8 @@
       "date": "2027-02-02",
       "timeZone": "Asia/Ho_Chi_Minh",
       "window": {
-        "start": "15:00",
-        "end": "16:30",
+        "start": "14:00",
+        "end": "15:15",
         "flexible": true
       },
       "kind": "experience",
@@ -526,12 +559,45 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Keen. Bến Thành Market. One walk-through."
+        "logisticsNotes": "Keen. Bến Thành. One walk-through."
       },
       "filming": null
     },
     {
-      "id": "session:2c046339-1bfc-4b53-9393-e8210a5b6daa",
+      "id": "session:1564e357-4f61-41df-8812-1e41e3ffd628",
+      "countryId": "vietnam",
+      "destinationId": "ho-chi-minh-city",
+      "experienceIds": [
+        "exp:vietnam:ho-chi-minh-city:flyover-starry-sky"
+      ],
+      "experienceRefs": [
+        {
+          "id": "exp:vietnam:ho-chi-minh-city:flyover-starry-sky",
+          "status": "unresolved"
+        }
+      ],
+      "date": "2027-02-02",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "window": {
+        "start": "15:45",
+        "end": "16:45",
+        "flexible": true
+      },
+      "kind": "experience",
+      "fixed": false,
+      "protected": false,
+      "travelStatus": "planned",
+      "productionStatus": "not-required",
+      "source": {
+        "mediaFolder": "",
+        "lightingConditions": "",
+        "mapZone": "Bitexco, District 1",
+        "logisticsNotes": "Added. Flyover Starry Sky. Floor 4, Bitexco Financial Tower, 2 Hải Triều. Listing says 1 hour, open 10:00–22:00, AUD 18.85 in Dec 2026. Not in the experience bank yet."
+      },
+      "filming": null
+    },
+    {
+      "id": "session:b8ec5ca9-ea08-4161-ad20-ea29222b8926",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -546,8 +612,8 @@
       "date": "2027-02-02",
       "timeZone": "Asia/Ho_Chi_Minh",
       "window": {
-        "start": "17:30",
-        "end": "18:30",
+        "start": "17:15",
+        "end": "18:15",
         "flexible": true
       },
       "kind": "experience",
@@ -559,12 +625,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Keen. Nguyễn Huệ Walking Street, before the bus."
+        "logisticsNotes": "Keen. Nguyễn Huệ. Bitexco is at the river end of this street."
       },
       "filming": null
     },
     {
-      "id": "session:7e500115-8fb9-4e08-aa7e-182ac106654a",
+      "id": "session:e05af887-41ff-457b-8d7e-e5dca93e382d",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -592,12 +658,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Must. Open-top night sightseeing bus."
+        "logisticsNotes": "Must. Open-top night bus."
       },
       "filming": null
     },
     {
-      "id": "session:7e8aba4c-fb7c-4719-b965-a7fa7f632499",
+      "id": "session:c4b742a6-0fa8-45d9-ac9d-93dfbf824140",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -625,12 +691,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Keen. Fish-sauce tasting."
+        "logisticsNotes": "Keen. Fish-sauce tasting. Last day before the reported public break."
       },
       "filming": null
     },
     {
-      "id": "session:f3430188-780d-4496-be6a-6c5af38807a6",
+      "id": "session:47543bba-fc24-458e-8b60-058834e19e88",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -663,7 +729,7 @@
       "filming": null
     },
     {
-      "id": "session:33a23e85-cb03-4ccd-a5a1-40959f4a3f54",
+      "id": "session:4017c5b2-c527-4b8b-a02d-eaa97982b5a1",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -696,7 +762,7 @@
       "filming": null
     },
     {
-      "id": "session:05ed711a-ab6b-4008-8aab-5fb121b2e94f",
+      "id": "session:f168741c-3c6b-45fc-952b-9e400cb0f484",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -729,7 +795,7 @@
       "filming": null
     },
     {
-      "id": "session:48d786c0-d3f4-404b-b012-063aaa29d330",
+      "id": "session:c5230c1d-6eaa-4c6b-b190-8eed73fcc9ea",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -741,15 +807,15 @@
           "status": "resolved"
         }
       ],
-      "date": null,
+      "date": "2027-02-04",
       "timeZone": "Asia/Ho_Chi_Minh",
       "window": {
-        "start": null,
-        "end": null,
-        "flexible": true
+        "start": "07:00",
+        "end": "16:00",
+        "flexible": false
       },
       "kind": "experience",
-      "fixed": false,
+      "fixed": true,
       "protected": false,
       "travelStatus": "planned",
       "productionStatus": "not-required",
@@ -757,61 +823,28 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "Củ Chi",
-        "logisticsNotes": "Keen. Unscheduled. A full day, and the two day-trips are the musts: VinWonders and Rừng Sác."
+        "logisticsNotes": "Keen. Full day. This is the first day of the reported Tết public break (4–10 Feb). Whether the tunnels run that day is not confirmed. Not a booking."
       },
       "filming": null
     },
     {
-      "id": "session:7bd59370-d90a-4444-83fd-eb53c8faa99a",
+      "id": "session:6a6f05a6-cab6-4323-8e0c-c3cec14d6d04",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
-        "exp:vietnam:ho-chi-minh-city:live-11"
+        "exp:vietnam:ho-chi-minh-city:saigon-street-photography"
       ],
       "experienceRefs": [
         {
-          "id": "exp:vietnam:ho-chi-minh-city:live-11",
-          "status": "resolved"
+          "id": "exp:vietnam:ho-chi-minh-city:saigon-street-photography",
+          "status": "unresolved"
         }
       ],
-      "date": null,
+      "date": "2027-02-05",
       "timeZone": "Asia/Ho_Chi_Minh",
       "window": {
-        "start": null,
-        "end": null,
-        "flexible": true
-      },
-      "kind": "experience",
-      "fixed": false,
-      "protected": false,
-      "travelStatus": "planned",
-      "productionStatus": "not-required",
-      "source": {
-        "mediaFolder": "",
-        "lightingConditions": "",
-        "mapZone": "Citywide",
-        "logisticsNotes": "Keen. Unscheduled. The motorbike food tour needs an evening. Bùi Viện, the night bus and the cruise already take the three nights."
-      },
-      "filming": null
-    },
-    {
-      "id": "session:198afde2-ff91-44ea-a603-81f2e3557f05",
-      "countryId": "vietnam",
-      "destinationId": "ho-chi-minh-city",
-      "experienceIds": [
-        "exp:vietnam:ho-chi-minh-city:live-2"
-      ],
-      "experienceRefs": [
-        {
-          "id": "exp:vietnam:ho-chi-minh-city:live-2",
-          "status": "resolved"
-        }
-      ],
-      "date": null,
-      "timeZone": "Asia/Ho_Chi_Minh",
-      "window": {
-        "start": null,
-        "end": null,
+        "start": "07:00",
+        "end": "10:30",
         "flexible": true
       },
       "kind": "experience",
@@ -823,12 +856,12 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 1",
-        "logisticsNotes": "Keen. Unscheduled. The water puppet show is the swap if you drop the river cruise. The cruise is the must, so this stays off."
+        "logisticsNotes": "Added. Saigon Street Photography. Meets Cafe Linh, 77 Hàm Nghi. The host says the meeting point can move, and they confirm it the day before. The listing calls it a morning walk. Not in the experience bank yet."
       },
       "filming": null
     },
     {
-      "id": "session:29223591-a3cc-4bf0-a29a-a987c6603d90",
+      "id": "session:2be363c8-133e-4219-a3af-315e442d522f",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
@@ -840,11 +873,11 @@
           "status": "resolved"
         }
       ],
-      "date": null,
+      "date": "2027-02-05",
       "timeZone": "Asia/Ho_Chi_Minh",
       "window": {
-        "start": null,
-        "end": null,
+        "start": "12:00",
+        "end": "15:00",
         "flexible": true
       },
       "kind": "experience",
@@ -856,28 +889,28 @@
         "mediaFolder": "",
         "lightingConditions": "",
         "mapZone": "District 4",
-        "logisticsNotes": "Keen. Unscheduled. A proper crawl needs two or three hours and the must days are already full."
+        "logisticsNotes": "Keen. District 4 food crawl. Many family kitchens close over Tết. Treat this as possible, not promised."
       },
       "filming": null
     },
     {
-      "id": "session:afde3120-79ed-4c63-b226-7ac9510597dc",
+      "id": "session:105f25d6-3c59-494a-a648-c28d31d6a877",
       "countryId": "vietnam",
       "destinationId": "ho-chi-minh-city",
       "experienceIds": [
-        "exp:vietnam:ho-chi-minh-city:live-25"
+        "exp:vietnam:ho-chi-minh-city:chill-skybar"
       ],
       "experienceRefs": [
         {
-          "id": "exp:vietnam:ho-chi-minh-city:live-25",
-          "status": "resolved"
+          "id": "exp:vietnam:ho-chi-minh-city:chill-skybar",
+          "status": "unresolved"
         }
       ],
-      "date": null,
+      "date": "2027-02-05",
       "timeZone": "Asia/Ho_Chi_Minh",
       "window": {
-        "start": null,
-        "end": null,
+        "start": "18:30",
+        "end": "21:30",
         "flexible": true
       },
       "kind": "experience",
@@ -888,8 +921,152 @@
       "source": {
         "mediaFolder": "",
         "lightingConditions": "",
-        "mapZone": "Chợ Lớn",
-        "logisticsNotes": "Not ranked. Unscheduled. The herbal pharmacy street is on the live list and was not in the rank file. It sits next to FITO if you want it on 30 Jan."
+        "mapZone": "District 1",
+        "logisticsNotes": "Added. Chill Skybar. Floor 26, AB Tower, 76A Lê Lai. Opens 17:30. AUD 29.45 on the listing in Dec 2026. Not in the experience bank yet. Tết-week opening is not confirmed."
+      },
+      "filming": null
+    },
+    {
+      "id": "session:c1c5ce9f-fa96-4073-8d0c-d7c81b5c401b",
+      "countryId": "vietnam",
+      "destinationId": "ho-chi-minh-city",
+      "experienceIds": [],
+      "experienceRefs": [],
+      "date": "2027-02-06",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "window": {
+        "start": null,
+        "end": null,
+        "flexible": true
+      },
+      "kind": "rest",
+      "fixed": false,
+      "protected": false,
+      "travelStatus": "planned",
+      "productionStatus": "not-required",
+      "source": {
+        "mediaFolder": "",
+        "lightingConditions": "",
+        "mapZone": "Sài Gòn",
+        "logisticsNotes": "Tết day, 6 Feb 2027. No attraction booked. Museums and family shops are the wrong plan."
+      },
+      "filming": null
+    },
+    {
+      "id": "session:e390c26f-769d-463b-8913-0ddc9174223b",
+      "countryId": "vietnam",
+      "destinationId": "ho-chi-minh-city",
+      "experienceIds": [
+        "exp:vietnam:ho-chi-minh-city:live-11"
+      ],
+      "experienceRefs": [
+        {
+          "id": "exp:vietnam:ho-chi-minh-city:live-11",
+          "status": "resolved"
+        }
+      ],
+      "date": "2027-02-07",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "window": {
+        "start": "18:00",
+        "end": "21:00",
+        "flexible": true
+      },
+      "kind": "experience",
+      "fixed": false,
+      "protected": false,
+      "travelStatus": "planned",
+      "productionStatus": "not-required",
+      "source": {
+        "mediaFolder": "",
+        "lightingConditions": "",
+        "mapZone": "Citywide",
+        "logisticsNotes": "Keen. Motorbike food tour. Evening. Shops may still be shut for Tết. Book only if a guide confirms the stops."
+      },
+      "filming": null
+    },
+    {
+      "id": "session:747caf66-585c-4d96-afb0-f3c3bebc06f3",
+      "countryId": "vietnam",
+      "destinationId": "ho-chi-minh-city",
+      "experienceIds": [
+        "exp:vietnam:ho-chi-minh-city:live-2"
+      ],
+      "experienceRefs": [
+        {
+          "id": "exp:vietnam:ho-chi-minh-city:live-2",
+          "status": "resolved"
+        }
+      ],
+      "date": "2027-02-08",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "window": {
+        "start": "19:00",
+        "end": "20:30",
+        "flexible": true
+      },
+      "kind": "experience",
+      "fixed": false,
+      "protected": false,
+      "travelStatus": "planned",
+      "productionStatus": "not-required",
+      "source": {
+        "mediaFolder": "",
+        "lightingConditions": "",
+        "mapZone": "District 1",
+        "logisticsNotes": "Keen. Water puppet show. One hour. Book it if you want a seat. Opening that week is not confirmed."
+      },
+      "filming": null
+    },
+    {
+      "id": "session:c6319370-c18c-4ea1-b3f5-e21a46b9d2b4",
+      "countryId": "vietnam",
+      "destinationId": "ho-chi-minh-city",
+      "experienceIds": [],
+      "experienceRefs": [],
+      "date": "2027-02-09",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "window": {
+        "start": null,
+        "end": null,
+        "flexible": true
+      },
+      "kind": "rest",
+      "fixed": false,
+      "protected": false,
+      "travelStatus": "planned",
+      "productionStatus": "not-required",
+      "source": {
+        "mediaFolder": "",
+        "lightingConditions": "",
+        "mapZone": "Sài Gòn",
+        "logisticsNotes": "Nothing booked. Tết week."
+      },
+      "filming": null
+    },
+    {
+      "id": "session:64457c3f-62d5-4851-bcf1-0179403ded99",
+      "countryId": "vietnam",
+      "destinationId": "ho-chi-minh-city",
+      "experienceIds": [],
+      "experienceRefs": [],
+      "date": "2027-02-10",
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "window": {
+        "start": null,
+        "end": null,
+        "flexible": true
+      },
+      "kind": "rest",
+      "fixed": false,
+      "protected": false,
+      "travelStatus": "planned",
+      "productionStatus": "not-required",
+      "source": {
+        "mediaFolder": "",
+        "lightingConditions": "",
+        "mapZone": "Sài Gòn",
+        "logisticsNotes": "Last day of the two weeks. No new attraction. The Mekong would start 11 Feb at the earliest."
       },
       "filming": null
     }
