@@ -1,0 +1,56 @@
+{
+  "status": "blocked",
+  "sessionsImported": 0,
+  "reason": "The approved HCMC shooting itinerary, with its 26 sessions, dates, story concepts and shot lists, is not in the repository and was not attached to this request. Import stopped. Nothing was reconstructed.",
+  "catalogue": {
+    "source": "data/hcm-v21-experiences.js",
+    "count": 29,
+    "titles": [
+      "Nguyễn Văn Bình Book Street",
+      "Saigon Central Post Office",
+      "Notre-Dame Cathedral precinct",
+      "War Remnants Museum",
+      "Saigon night sightseeing bus",
+      "Bùi Viện Walking Street after dark",
+      "Motorbike food tour",
+      "Landmark 81 skyline",
+      "Tân Định Pink Church",
+      "42 Nguyễn Huệ Café Apartment",
+      "Saigon Food Passport",
+      "Củ Chi Tunnels + supervised live-fire option",
+      "Jade Emperor Pagoda",
+      "Saigon River night cruise",
+      "Secret Saigon Commando trail",
+      "Secret commando bunker",
+      "FITO Museum of Traditional Vietnamese Medicine",
+      "Traditional medicine preparation experience",
+      "Chợ Lớn deep dive",
+      "Hồ Thị Kỷ after dark",
+      "District 4 alley food crawl",
+      "Vietnamese coffee culture + phin workshop",
+      "Fish-sauce tasting",
+      "Cần Giờ mangrove adventure",
+      "Vàm Sát bat lagoon",
+      "Rừng Sác guerrilla base by water",
+      "Thạnh An fishing island",
+      "Cần Giờ night fishing / crabbing",
+      "Cần Giờ crocodile experience"
+    ]
+  },
+  "alsoSeen": [
+    "docs/HCMC_THESE_DAYS_2027.md ranks a 5–7 day stay. It is a travel ranking, not a shot list.",
+    "The embedded destination record for Ho Chi Minh City still says stay 5–7.",
+    "data/itinerary.json only lists Vietnam as a country stop. It has no HCMC dates or sessions.",
+    "A previous note described a 13-day shoot from 5–17 February 2027. That document is not in the repo, so it was not treated as source."
+  ],
+  "exactMatches": [],
+  "needsManualMatch": [],
+  "additionalExperiences": [],
+  "duplicateActivities": [],
+  "conflictingDates": [
+    "Travel companion stay is 5–7 days. The missing shooting document was described as 13 days. Unresolved until that document is supplied."
+  ],
+  "missingInformation": [
+    "All 26 sessions, their dates, times, story fields and shot requirements."
+  ]
+}
