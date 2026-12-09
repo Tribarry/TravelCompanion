@@ -1,48 +1,73 @@
-# Phase 1 — itinerary and filming data layer
+# Phase 1.1 — itinerary and filming data layer
 
-Branch only. Not merged. Not on the live site. No interface changes.
+Branch `filming-data-v1` only. Not merged. Not on the live site. No interface changes.
 
-## Architecture
+## What actually runs
 
-The page that runs is `index.html`. It loads `app.js`, then `data/travel-companion-v1-shell.js`, then the Vietnam bank.
+`index.html` is the Travel Companion page. It does not load `app.js`.
 
-`app.js` owns user progress in `localStorage` under `sea2027-pwa-v2`. The shell reads that same `state` object. It does not have its own store.
+Inside `index.html`, before the other scripts, an inline script defines `const DATA` (countries, destinations, experiences, trip constraints) and the live progress object. Progress is `localStorage['sea2027-v02']`. `save()` writes that key and swallows storage errors.
 
-`data/itinerary.json` is not the route the app shows. Its `stops` array is only the six country ids. Dates in that file are trip constraints (arrival 28 Jan 2027, Bangkok, TESOL, Central Asia, return to Cambodia). `journey-data.json` is a short home-screen summary. Neither is the experience catalogue.
+`app.js` still fetches `data/itinerary.json` into its own `DATA` and uses `localStorage['sea2027-pwa-v2']`. Nothing on the live page loads `app.js`. `journey.html`, `experience-swipe.html` and `saigon-v021.html` do not load it either. `sea2027-pwa-v2` is legacy. The backup still copies it if it is present, so an old browser is not ignored, but it is not the key the current page writes.
 
-Experiences come from the embedded `DATA` object, then `vietnam-live-v021.js` replaces the Vietnam cards from the locked bank. `data/hcm-v21-experiences.js` is the older approved Saigon list of 29 titles. The shell prefers the live bank when `vnBaseItems` exists.
+`data/itinerary.json` matches the inline trip constraints (arrival 28 Jan 2027, Bangkok, TESOL, Central Asia, return to Cambodia) and lists country ids under `stops`. The live page does not fetch it. It is not a day plan and not the experience catalogue.
 
-Identity is `stableExperienceKey(country, destination, experience)`, shaped `exp:{country}:{destination-slug}:{experience-slug}`. The same save writes that key plus older keys (`canonicalKey`, `id-index`, and `hcm-{n}` for the first Vietnam stop). Title slugs change if a title is renamed. That is the hardening gap.
+`journey-data.json` is a home-screen stub. The live page does not read it.
 
-The planner is `scheduleModel`. It uses relative day numbers inside a 1, 2, 3 or custom stay. It drops anything rated pass, marked done, or marked skipped. There is no calendar date, no time window, and no filming record. `state.schedule` only stores `{status, day}` on the experience key.
+Script order on `index.html` after the inline `DATA` block:
 
-Rankings live in `state.ratings`. On load, the shell wipes them once if `state.rankResetAt` is not already `2026-12-08`. This phase does not change that line and does not write `sea2027-pwa-v2`.
+1. Leaflet, then the Vietnam bank and photo scripts, including `data/vietnam-live-v021.js` and `data/hcm-v21-experiences.js`
+2. `data/vietnam-experience-content-v3.js`
+3. `data/travel-companion-v1-shell.js`
+4. Country carousel and the Cao Bằng notes
 
-## Conflicts
+The shell reads the global `DATA`, `state` and `save`. For Vietnam, `getItems()` prefers `window.vnBaseItems` from the locked bank. The older 29-title list in `data/hcm-v21-experiences.js` is not what the shell shows while that function exists.
 
-- HCMC in the running app is a 5–7 day stay. The shooting schedule described outside the repo is 13 days, 5–17 February 2027. Those cannot be reconciled without the source document.
-- `data/itinerary.json` has no HCMC day plan at all.
-- Marking an experience done removes it from the proposed plan. A filming record must not live inside that filter.
-- The service worker precache misses most scripts the page actually loads, including the shell. Offline use of a new module would need a later cache update. Not done here.
-- Progress is one browser only. There is no sync between iPhone and MacBook.
+Experience identity in the shell is `stableExperienceKey`: `exp:{country}:{destination-slug}:{experience-slug}`. The same save also writes `canonicalKey`, `{country}-{destIndex}-{itemIndex}`, and `hcm-{itemIndex}` when the destination is the first Vietnam stop. A renamed title changes the slug. That gap is unchanged.
+
+The relative-day planner is still the only planner on the page. `planState` stores `{status, day}` on `state.schedule`. `scheduleModel` fills 1, 2, 3 or custom days, three items a day, and drops anything rated pass, done or skipped. It has no calendar date and no filming record. On load the shell still clears `state.ratings` once if `rankResetAt` is not `2026-12-08`. This branch does not edit the shell, so it does not fire that reset and does not write `sea2027-v02`.
+
+The service worker precache (`sea2027-v57-nozone`) does not include the shell or this module. Offline caching of the new store was not added.
+
+## How the dated layer will sit beside the relative planner
+
+It does not replace the planner in this phase. There is one future rule, not a second itinerary:
+
+- The experience bank stays the catalogue.
+- A session stores experience ids. It does not copy the experience.
+- When a destination has sessions, the Plan tab should show those sessions and not also show `scheduleModel` for the same destination.
+- Experiences with no session stay unscheduled in the bank.
+- Moving a session changes its date. Ratings, shots and notes stay on the session and on `sea2027-v02`. They are not copied onto the day.
+
+That Plan-tab switch is not built.
 
 ## Schema
 
-`data/filming/itinerary-model-v1.js` stores a separate document at `tc1-itinerary-v1`.
+`data/filming/itinerary-model-v1.js` stores version 2 at `tc1-itinerary-v1`.
 
-A session has a permanent id, country id, destination id, experience ids, a date, a time zone, a time window, a kind (`experience`, `transport`, `rest`, `editing`, or independent), fixed and protected flags, a travel status and a production status.
+Identifiers come from `crypto.randomUUID()` when the runtime has it, otherwise a v4-shaped fallback. Caller-supplied session, project and shot ids are accepted only when they are unique across the store.
 
-Filming hangs off the session id: project, purpose, angle, hook, shots, audio, interactions, lighting, equipment, permissions, notes, media. Each shot has its own id and its own done flag.
+A session has country, destination, experience ids, date or null, a time zone or null, a window, a kind (`experience`, `transport`, `rest`, `editing`, `independent`), `fixed`, `protected`, a travel status and a production status. Omitted time zones stay null. Nothing is defaulted to `Asia/Ho_Chi_Minh`. A version 1 record that already contains that zone is kept and marked `timeZoneAssumed`, because the old code wrote it for every session.
 
-Sessions point at experience ids. They do not copy the experience.
+Experience ids are stored as references: `resolved`, `unresolved` or `unchecked`. `setCatalogue(ids)` is how the runtime bank is supplied. With no catalogue, references stay `unchecked` rather than looking valid. Unknown ids are kept and marked `unresolved`. They are not dropped and they are not treated as matches.
 
-## Migration
+`fixed` means the session has a date and a start time and owns that clock. `protected` means fixed, plus an end time, and it cannot be rescheduled. Protected does not mean flexible. Flexible sessions may overlap each other, including when they have no clock time. A flexible or untimed session does not take a fixed or protected clock. Overlap checks are symmetric, so a protected session cannot be inserted on top of a fixed one either.
 
-`migrate()` copies `sea2027-pwa-v2` into `tc1-user-backup-v1` first. It checks the original value is unchanged, then creates an empty itinerary store if one does not exist. It never reads ratings in order to rewrite them. A second call does not replace an existing store. The backup list is append-only, so a bad run can be restored by putting the snapshot back.
+Filming points at one or more existing projects. A shot has its own id, a priority (`essential` or `optional`), a type (`a-roll`, `b-roll` or `audio`) and an orientation (`vertical`, `horizontal`, `both` or `audio-only`). Audio shots are audio-only. Capture follows essential shots only. Unchecking an essential shot moves `captured` and any later production status back to `planned` or `partially-captured`. Optional shots do not complete a session and do not unblock a contradictory status.
 
-## HCMC import
+`source` keeps the shooting-sheet fields even though no sheet has been imported: `mediaFolder`, `lightingConditions`, `mapZone`, `logisticsNotes`. Rescheduling does not touch them.
 
-Stopped. The approved 26 sessions were not in the repository and were not attached. See `data/filming/hcmc-import-status.json`. The 29 catalogue titles are listed there so matching can be done when the real schedule arrives. No shot list was generated.
+`load` and `save` validate the store. Malformed JSON, an incompatible version, a bad date, a bad time zone, a bad window, a duplicate id, a missing project, or a production status that disagrees with the essential shots is rejected. The raw value is left in place.
+
+## Backup, export, restore
+
+`migrate` and `backup` copy `sea2027-v02`, `sea2027-pwa-v2` when present, and `tc1-itinerary-v1` into `tc1-user-backup-v1`. A new snapshot is written only when those bytes differ from the last snapshot. Migration does not replace an existing valid store. A second and third call do not add further snapshots.
+
+`exportDocument` returns a versioned document. `restore` validates it, snapshots the current travel progress and store, then replaces only `tc1-itinerary-v1`. It does not write either travel-progress key. If the write throws, the previous values are left as they were.
+
+## HCMC
+
+Still blocked. The approved 26 sessions are not in the repository. No shot list was generated. See `data/filming/hcmc-import-status.json`.
 
 ## Files
 
@@ -55,15 +80,12 @@ Stopped. The approved 26 sessions were not in the repository and were not attach
 
 ## Tests
 
-`node data/filming/itinerary-model-v1.test.js` checks unique ids, experience references, reschedule keeping shots, visited versus captured staying independent, protected slots, two sessions on one project, and a migration that leaves ratings intact.
+`node data/filming/itinerary-model-v1.test.js`
 
-## Limits
+## Still not done
 
-- Not loaded by the app, so nothing new appears in the PLAN tab. That is deliberate.
+- No Plan-tab interface.
 - No HCMC sessions until the shooting document is supplied.
-- No offline-cache update and no cross-device sync.
-- Experience ids still depend on the title slug.
-
-## Phase 2
-
-Put the real 26 sessions through this model and match them to the catalogue by hand. Only then add a Travel / Filming switch inside the existing PLAN tab. Do not add a tab, do not bump `rankResetAt`, and do not replace the shell.
+- No service-worker update and no sync between phone and laptop.
+- Experience ids still change if a title is renamed.
+- The one-time rating clear in the shell is unchanged, because changing it would mean editing the live page.
