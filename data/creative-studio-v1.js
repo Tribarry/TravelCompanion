@@ -13,24 +13,33 @@
     "bo-ne":"ate", "banh-mi":"ate", egg:"ate"
   };
   const KEY = "sea-studio-shots-v1";
-  const state = { filter:"all", id:null, shooting:false, open:null, shots:{} };
+  const state = { filter:"all", id:null, shooting:false, open:null, shots:{}, q:"" };
   try { state.shots = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { state.shots = {}; }
 
   function saveShots(){ try { localStorage.setItem(KEY, JSON.stringify(state.shots)); } catch(e) {} }
-  function boardById(id){ return BOARDS.find(b => b.id === id); }
+  function boardById(id){
+    var full = BOARDS.find(b => b.id === id);
+    if (full) return full;
+    return (window.TC_STORY_BANK || []).find(b => b.id === id) || null;
+  }
   function shotsOf(board){
     const paired = (board.pairs || []).flatMap(p => [p.left, p.right]);
-    return board.frames.concat(paired);
+    return (board.frames || []).concat(paired);
   }
   function coverOf(board){
     if (board.pairs && board.pairs[0]) return board.pairs[0].right;
-    return board.frames[0];
+    return (board.frames && board.frames[0]) || null;
   }
+  function catalogue(){ return window.TC_STORY_BANK && window.TC_STORY_BANK.length ? window.TC_STORY_BANK : BOARDS; }
   function filtered(){
-    if (state.filter === "all") return BOARDS;
-    if (state.filter === "production") return BOARDS.filter(b => b.stage === "Scripting");
-    if (state.filter === "mekong") return [];
-    return BOARDS.filter(b => (b.tags || []).indexOf(state.filter) >= 0);
+    var q = (state.q || "").trim().toLowerCase();
+    return catalogue().filter(function(b){
+      if (state.filter === "Reel" || state.filter === "Post" || state.filter === "Series") { if (b.format !== state.filter) return false; }
+      else if (state.filter === "Scripting") { if (b.stage !== "Scripting") return false; }
+      else if (state.filter !== "all" && b.destination !== state.filter) return false;
+      if (!q) return true;
+      return ((b.title || "") + " " + (b.hook || "")).toLowerCase().indexOf(q) >= 0;
+    });
   }
   function e(s){ var t = s == null ? "" : String(s); if (typeof esc === "function") return esc(t); return t.replace(/[&<>"']/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }
 
@@ -51,37 +60,41 @@
   }
 
   function card(board){
-    const cover = coverOf(board);
+    const full = BOARDS.find(b => b.id === board.id);
+    const cover = full ? coverOf(full) : null;
+    const hook = board.hook || (full && full.hook) || "";
+    const n = board.order == null ? "" : board.order + " · ";
+    const img = cover ? `<button type="button" class="tcStudioCover" data-studio-go="${e(board.id)}" style="background-image:url('${e(cover.src)}')" aria-label="${e(board.title)}"></button>` : "";
     return `<article class="tcStudioCard">
-      <button type="button" class="tcStudioCover" data-studio-go="${e(board.id)}" style="background-image:url('${e(cover.src)}')" aria-label="${e(board.title)}"></button>
+      ${img}
       <div class="tcStudioCardBody">
-        <p class="tcStudioKind">${e(board.order)} · ${e(board.format)} · ${e(board.stage)}</p>
+        <p class="tcStudioKind">${e(n + (board.format || ""))} · ${e(board.stage || "")} · ${e(board.destination || "")}</p>
         <h3><button type="button" data-studio-go="${e(board.id)}">${e(board.title)}</button></h3>
-        <p>${e(board.emotion)}</p>
-        <a href="${e(board.notion)}" target="_blank" rel="noreferrer">Notion</a>
+        ${hook ? `<p>${e(hook)}</p>` : ""}
+        ${full ? `<p class="tcStudioKind">Frames</p>` : ""}
       </div>
     </article>`;
   }
 
   function libraryHtml(){
     const rows = filtered();
-    const next = BOARDS.filter(b => b.stage === "Scripting");
-    const chips = FILTERS.map(([id,label]) => `<button type="button" class="tcStudioChip ${state.filter===id?"on":""}" data-studio-filter="${e(id)}">${e(label)}</button>`).join("");
-    const empty = state.filter === "mekong"
-      ? "None of these six are Mekong. That work stays in Notion."
-      : "Nothing in this set.";
-    const nextBlock = state.filter === "all"
-      ? `<section><h2>Next</h2><div class="tcStudioList">${next.map(card).join("")}</div></section>` : "";
-    const list = rows.length ? rows.map(card).join("") : `<p class="tcStudioMuted">${empty}</p>`;
+    const all = catalogue();
+    const filters = [["all","All"],["Reel","Reels"],["Post","Posts"],["Series","Series"],["Scripting","Scripting"],["Australia","Australia"],["Saigon","Saigon"],["Mekong","Mekong"]];
+    const chips = filters.map(([id,label]) => `<button type="button" class="tcStudioChip ${state.filter===id?"on":""}" data-studio-filter="${e(id)}">${e(label)}</button>`).join("");
+    const reels = all.filter(b => b.format === "Reel").length;
+    const posts = all.filter(b => b.format === "Post").length;
+    const series = all.filter(b => b.format === "Series").length;
+    const list = rows.length ? rows.map(card).join("") : `<p class="tcStudioMuted">Nothing matches.</p>`;
     return `<section class="tc1Screen tcStudio">
       <div class="tcStudioTop"><button type="button" class="tc1Round" data-studio-back aria-label="Back">←</button></div>
       <div class="tcStudioPad">
-        <p class="tcStudioKicker">Creative studio</p>
-        <h1>Six boards</h1>
-        <p class="tcStudioMuted">These six are on the live plan. The rest of the bank stays in Notion.</p>
+        <p class="tcStudioKicker">Storyboards</p>
+        <h1>The bank</h1>
+        <p class="tcStudioMuted">${reels} reels, ${posts} posts, ${series} series. Six have frames. The rest open as their own board.</p>
+        <input class="tcStudioSearch" data-studio-q value="${e(state.q || "")}" placeholder="Find a title or a hook" aria-label="Find a storyboard">
         <div class="tcStudioChips">${chips}</div>
-        ${nextBlock}
-        <section><h2>${state.filter==="all" ? "The six" : "Matching"}</h2><div class="tcStudioList">${list}</div></section>
+        <p class="tcStudioMuted">${rows.length} showing</p>
+        <div class="tcStudioList">${list}</div>
       </div>
       ${typeof drawer === "function" ? drawer() : ""}
     </section>`;
@@ -108,7 +121,31 @@
     return `<div class="tcStudioStrip">${board.frames.map((f,i) => `<div class="tcStudioSlide">${frameHtml(f, String(i+1), false)}</div>`).join("")}</div>`;
   }
 
+  function notesHtml(board){
+    const shots = board.shots || [];
+    const done = shots.filter(s => state.shots[s.id]).length;
+    const n = board.order == null ? "" : board.order + " · ";
+    const beats = shots.map(s => `<label class="tcStudioBeat"><input type="checkbox" data-studio-shot="${e(s.id)}" ${state.shots[s.id] ? "checked" : ""}><span>${e(s.text)}</span></label>`).join("");
+    const members = (board.members || []).map(m => `<button type="button" class="tcStudioTextLink" data-studio-go="${e(m.id)}">${e(m.title)}</button>`).join("");
+    return `<section class="tc1Screen tcStudio">
+      <div class="tcStudioTop"><button type="button" class="tc1Round" data-studio-library aria-label="All boards">←</button></div>
+      <div class="tcStudioPad">
+        <button type="button" class="tcStudioTextLink" data-studio-library>All boards</button>
+        <p class="tcStudioKicker">${e(n + board.format)} · ${e(board.stage)} · ${e(board.destination)}</p>
+        <h1>${e(board.title)}</h1>
+        ${board.hook ? `<p class="tcStudioHook">${e(board.hook)}</p>` : ""}
+        ${board.priority === "High" ? `<p class="tcStudioKind">High</p>` : ""}
+        ${board.note ? `<p class="tcStudioMuted">${e(board.note)}</p>` : ""}
+        ${shots.length ? `<section class="tcStudioBlock"><h2>Shots</h2><p class="tcStudioMuted" data-studio-count>${done} of ${shots.length}</p>${beats}</section>` : ""}
+        ${board.script ? `<section class="tcStudioBlock"><h2>Script</h2><pre class="tcStudioScript">${e(board.script)}</pre></section>` : ""}
+        ${members ? `<section class="tcStudioBlock"><h2>In this series</h2>${members}</section>` : ""}
+        <p class="tcStudioLinks"><a href="${e(board.notion)}" target="_blank" rel="noreferrer">Notion</a></p>
+      </div>
+    </section>`;
+  }
+
   function boardHtml(board){
+    if (!(board.frames && board.frames.length) && !(board.pairs && board.pairs.length)) return notesHtml(board);
     const all = shotsOf(board);
     const done = all.filter(f => state.shots[f.id]).length;
     const heading = board.layout === "sheet" ? "Contact sheet"
@@ -182,7 +219,7 @@
     wire();
   }
   function missingHtml(){
-    return '<section class="tc1Screen tcStudio"><div class="tcStudioPad"><p class="tcStudioMuted">That board is not in this set.</p><button type="button" class="tcStudioTextLink" data-studio-library>Back to the six</button></div></section>';
+    return '<section class="tc1Screen tcStudio"><div class="tcStudioPad"><p class="tcStudioMuted">That board is not in the bank.</p><button type="button" class="tcStudioTextLink" data-studio-library>All boards</button></div></section>';
   }
   function setHash(id){
     var next = id ? "#studio/"+id : "#studio";
@@ -211,7 +248,9 @@
     root.querySelectorAll("[data-studio-filter]").forEach(function(b){ b.onclick = function(){ state.filter = b.dataset.studioFilter; paint(); }; });
     root.querySelectorAll("[data-studio-mode]").forEach(function(b){ b.onclick = function(){ state.shooting = b.dataset.studioMode === "shoot"; state.open = null; paint(); }; });
     root.querySelectorAll("[data-studio-open]").forEach(function(b){ b.onclick = function(){ state.open = state.open === b.dataset.studioOpen ? null : b.dataset.studioOpen; paint(); }; });
-    root.querySelectorAll("[data-studio-shot]").forEach(function(box){ box.onchange = function(){ state.shots[box.dataset.studioShot] = box.checked; saveShots(); var board = boardById(state.id); if (!board) return; var all = shotsOf(board); var done = all.filter(function(f){ return state.shots[f.id]; }).length; var note = root.querySelector(".tcStudioPad > .tcStudioMuted"); if (note) note.textContent = done + " of " + all.length + " frames marked. " + board.days + "."; }; });
+    root.querySelectorAll("[data-studio-shot]").forEach(function(box){ box.onchange = function(){ state.shots[box.dataset.studioShot] = box.checked; saveShots(); var count = root.querySelector("[data-studio-count]"); if (count) { var boxes = root.querySelectorAll("[data-studio-shot]"); var n = 0; boxes.forEach(function(b){ if (b.checked) n++; }); count.textContent = n + " of " + boxes.length; return; } var board = boardById(state.id); if (!board) return; var all = shotsOf(board); var done = all.filter(function(f){ return state.shots[f.id]; }).length; var note = root.querySelector(".tcStudioPad > .tcStudioMuted"); if (note) note.textContent = done + " of " + all.length + " frames marked. " + (board.days || "") + "."; }; });
+    var q = root.querySelector("[data-studio-q]");
+    if (q) q.oninput = function(){ state.q = q.value; var list = root.querySelector(".tcStudioList"); if (!list) return; var rows = filtered(); list.innerHTML = rows.map(card).join("") || '<p class="tcStudioMuted">Nothing matches.</p>'; var notes = root.querySelectorAll(".tcStudioPad > .tcStudioMuted"); if (notes.length) notes[notes.length - 1].textContent = rows.length + " showing"; root.querySelectorAll("[data-studio-go]").forEach(function(b){ b.onclick = function(){ openStudio(b.dataset.studioGo); }; }); };
   }
 
   function enhancePlan(){
@@ -241,7 +280,7 @@
     var b = document.createElement("button");
     b.className = "tc1DrawerBtn";
     b.dataset.studioMenu = "1";
-    b.innerHTML = "<small>Six films</small><b>Storyboards</b>";
+    b.innerHTML = "<small>The bank</small><b>Storyboards</b>";
     b.onclick = function(){ drawer.hidden = true; openStudio(null); };
     main.parentNode.insertBefore(b, main);
   }

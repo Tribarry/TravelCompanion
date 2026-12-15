@@ -40,5 +40,10 @@
 .tcStudioPairGrid,.tcStudioSheet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .tcStudioStack{display:flex;flex-direction:column;gap:22px;margin-top:12px}
 .tcStudioEntry{display:block;width:100%;min-height:44px;margin:8px 0 4px;border:0;border-radius:999px;background:#c97b56;color:#1a100c;font-weight:800;font-size:15px}
+.tcStudioSearch{width:100%;margin-top:14px;min-height:48px;border:0;border-radius:12px;background:#141618;color:#f4f1ec;padding:0 14px;font-size:16px}
+.tcStudioBeat{display:flex;gap:12px;align-items:flex-start;min-height:44px;margin-top:10px;font-size:15px;line-height:1.4}
+.tcStudioBeat input{width:20px;height:20px;margin-top:2px;accent-color:#c97b56;flex:none}
+.tcStudioLinks{margin-top:18px}
+.tcStudioLinks a{color:#c97b56;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
 
 #tcStudioHost{position:fixed;inset:0;z-index:60;overflow:auto;background:#0b0c0e;-webkit-overflow-scrolling:touch}
