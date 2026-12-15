@@ -1,0 +1,42 @@
+/* Storyboards. Scoped so the rest of the shell stays as it is. */
+.tcStudio{background:#0b0c0e;color:#f4f1ec;min-height:100vh}
+.tcStudioTop{display:flex;justify-content:space-between;padding:14px 16px 0}
+.tcStudioPad{padding:8px 16px 48px}
+.tcStudioKicker{margin:14px 0 0;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#c97b56}
+.tcStudio h1{margin:8px 0 0;font:700 40px/0.95 Georgia,serif;letter-spacing:-.02em}
+.tcStudio h2{margin:22px 0 0;font:700 26px/1.1 Georgia,serif}
+.tcStudio h3{margin:4px 0 0;font:700 26px/1.05 Georgia,serif}
+.tcStudio h3 button{border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0}
+.tcStudioMuted{color:#a39e96;font-size:14px;line-height:1.45}
+.tcStudioHook{margin:14px 0 0;font-size:18px;line-height:1.35}
+.tcStudioPad > p,.tcStudioBlock p{margin:10px 0 0}
+.tcStudioChips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px}
+.tcStudioChip{min-height:44px;border:0;border-radius:999px;padding:0 14px;background:#17191c;color:#a39e96;font-weight:700;flex:none}
+.tcStudioChip.on{background:#2a241f;color:#f4f1ec}
+.tcStudioList{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.tcStudioCard{background:#141618;border-radius:16px;overflow:hidden}
+.tcStudioCover{display:block;width:100%;height:180px;border:0;background:#222 center/cover no-repeat}
+.tcStudioCardBody{padding:14px 16px 16px}
+.tcStudioCardBody p{margin:8px 0 0;color:#a39e96;font-size:14px;line-height:1.4}
+.tcStudioCardBody a,.tcStudioTextLink,.tcStudioModes a{color:#c97b56;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.tcStudioTextLink{border:0;background:transparent;padding:0;font-size:14px}
+.tcStudioKind{margin:0;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c97b56}
+.tcStudioModes{display:flex;gap:8px;align-items:center;margin-top:14px}
+.tcStudioMode{min-height:44px;border:0;border-radius:999px;padding:0 16px;background:#1c1e22;color:#f4f1ec;font-weight:800}
+.tcStudioMode.on{background:#c97b56;color:#1a100c}
+.tcStudioBlock{margin-top:28px;padding-top:8px;border-top:1px solid #2a2c31}
+.tcStudioArc{color:#c97b56;font-size:14px}
+.tcStudioScript{white-space:pre-wrap;font:400 15px/1.5 Georgia,serif;color:#d9d3cb;margin:12px 0 0}
+.tcStudioStrip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 8px}
+.tcStudioSlide{flex:0 0 78%;scroll-snap-align:center}
+.tcStudioPic{display:block;width:100%;border:0;border-radius:12px;background:#1c1c1c center/cover no-repeat}
+.tcStudioTall{aspect-ratio:9/16}
+.tcStudioWide{aspect-ratio:3/2}
+.tcStudioFrame figcaption p{margin:8px 0 0;font-size:14px;line-height:1.4}
+.tcStudioCheck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.tcStudioCheck input{width:20px;height:20px;accent-color:#c97b56}
+.tcStudioDetail{color:#a39e96;font-size:14px}
+.tcStudioDetail p{margin:6px 0 0}
+.tcStudioPairGrid,.tcStudioSheet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tcStudioStack{display:flex;flex-direction:column;gap:22px;margin-top:12px}
+.tcStudioEntry{display:block;width:100%;min-height:44px;margin:8px 0 4px;border:0;border-radius:999px;background:#c97b56;color:#1a100c;font-weight:800;font-size:15px}
