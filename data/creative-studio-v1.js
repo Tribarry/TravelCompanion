@@ -61,7 +61,8 @@
 
   function card(board){
     const full = BOARDS.find(b => b.id === board.id);
-    const cover = full ? coverOf(full) : null;
+    const own = board.frames && board.frames[0];
+    const cover = own || (full ? coverOf(full) : null);
     const hook = board.hook || (full && full.hook) || "";
     const n = board.order == null ? "" : board.order + " · ";
     const img = cover ? `<button type="button" class="tcStudioCover" data-studio-go="${e(board.id)}" style="background-image:url('${e(cover.src)}')" aria-label="${e(board.title)}"></button>` : "";
@@ -71,7 +72,7 @@
         <p class="tcStudioKind">${e(n + (board.format || ""))} · ${e(board.stage || "")} · ${e(board.destination || "")}</p>
         <h3><button type="button" data-studio-go="${e(board.id)}">${e(board.title)}</button></h3>
         ${hook ? `<p>${e(hook)}</p>` : ""}
-        ${full ? `<p class="tcStudioKind">Frames</p>` : ""}
+        ${full ? `<p class="tcStudioKind">Shot board</p>` : `<p class="tcStudioKind">Reference</p>`}
       </div>
     </article>`;
   }
@@ -90,7 +91,7 @@
       <div class="tcStudioPad">
         <p class="tcStudioKicker">Storyboards</p>
         <h1>The bank</h1>
-        <p class="tcStudioMuted">${reels} reels, ${posts} posts, ${series} series. Six have frames. The rest open as their own board.</p>
+        <p class="tcStudioMuted">${reels} reels, ${posts} posts, ${series} series. Every board has a picture. Six are built shot by shot. The others are generated references, not photographs from the trip.</p>
         <input class="tcStudioSearch" data-studio-q value="${e(state.q || "")}" placeholder="Find a title or a hook" aria-label="Find a storyboard">
         <div class="tcStudioChips">${chips}</div>
         <p class="tcStudioMuted">${rows.length} showing</p>
@@ -134,6 +135,7 @@
         <p class="tcStudioKicker">${e(n + board.format)} · ${e(board.stage)} · ${e(board.destination)}</p>
         <h1>${e(board.title)}</h1>
         ${board.hook ? `<p class="tcStudioHook">${e(board.hook)}</p>` : ""}
+        ${(board.frames || []).length ? `<section class="tcStudioBlock"><p class="tcStudioKicker">Reference</p><p class="tcStudioMuted">Generated. Not a photograph from the day. Replace it when you shoot.</p>${board.frames.map(f => frameHtml(f, "1", board.format === "Post")).join("")}</section>` : ""}
         ${board.priority === "High" ? `<p class="tcStudioKind">High</p>` : ""}
         ${board.note ? `<p class="tcStudioMuted">${e(board.note)}</p>` : ""}
         ${shots.length ? `<section class="tcStudioBlock"><h2>Shots</h2><p class="tcStudioMuted" data-studio-count>${done} of ${shots.length}</p>${beats}</section>` : ""}
@@ -145,7 +147,7 @@
   }
 
   function boardHtml(board){
-    if (!(board.frames && board.frames.length) && !(board.pairs && board.pairs.length)) return notesHtml(board);
+    if (!board.layout) return notesHtml(board);
     const all = shotsOf(board);
     const done = all.filter(f => state.shots[f.id]).length;
     const heading = board.layout === "sheet" ? "Contact sheet"
