@@ -74,7 +74,7 @@
       ? `<section><h2>Next</h2><div class="tcStudioList">${next.map(card).join("")}</div></section>` : "";
     const list = rows.length ? rows.map(card).join("") : `<p class="tcStudioMuted">${empty}</p>`;
     return `<section class="tc1Screen tcStudio">
-      <div class="tcStudioTop"><button type="button" class="tc1Round" data-studio-back aria-label="Back">←</button><button type="button" class="tc1Round" data-drawer-open aria-label="Menu">☰</button></div>
+      <div class="tcStudioTop"><button type="button" class="tc1Round" data-studio-back aria-label="Back">←</button></div>
       <div class="tcStudioPad">
         <p class="tcStudioKicker">Creative studio</p>
         <h1>Six boards</h1>
@@ -142,7 +142,7 @@
       ${board.script ? `<pre class="tcStudioScript">${e(board.script)}</pre>` : `<p class="tcStudioMuted">Notion says to develop the hook when this is selected. No replacement script is written here.</p>`}
     </section>`;
     return `<section class="tc1Screen tcStudio">
-      <div class="tcStudioTop"><button type="button" class="tc1Round" data-studio-library aria-label="All boards">←</button><button type="button" class="tc1Round" data-drawer-open aria-label="Menu">☰</button></div>
+      <div class="tcStudioTop"><button type="button" class="tc1Round" data-studio-library aria-label="All boards">←</button></div>
       <div class="tcStudioPad">
         <button type="button" class="tcStudioTextLink" data-studio-library>All boards</button>
         <p class="tcStudioKicker">${e(board.order)} · ${e(board.format)}</p>
@@ -166,18 +166,26 @@
     </section>`;
   }
 
+  function host(){
+    var el = document.getElementById("tcStudioHost");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "tcStudioHost";
+      document.body.appendChild(el);
+    }
+    return el;
+  }
   function paint(){
-    const board = state.id ? boardById(state.id) : null;
-    const html = board ? boardHtml(board) : (state.id ? missingHtml() : libraryHtml());
-    if (typeof setApp === "function") setApp(html);
-    else document.getElementById("app").innerHTML = html;
+    var board = state.id ? boardById(state.id) : null;
+    var html = board ? boardHtml(board) : (state.id ? missingHtml() : libraryHtml());
+    host().innerHTML = html;
     wire();
   }
   function missingHtml(){
-    return `<section class="tc1Screen tcStudio"><div class="tcStudioPad"><p class="tcStudioMuted">That board is not in this set.</p><button type="button" class="tcStudioTextLink" data-studio-library>Back to the six</button></div></section>`;
+    return '<section class="tc1Screen tcStudio"><div class="tcStudioPad"><p class="tcStudioMuted">That board is not in this set.</p><button type="button" class="tcStudioTextLink" data-studio-library>Back to the six</button></div></section>';
   }
   function setHash(id){
-    const next = id ? "#studio/"+id : "#studio";
+    var next = id ? "#studio/"+id : "#studio";
     if (location.hash !== next) history.replaceState(null, "", next);
   }
   function openStudio(id){
@@ -189,75 +197,66 @@
   window.TCOpenStudio = openStudio;
 
   function closeStudio(){
+    var el = document.getElementById("tcStudioHost");
+    if (el) el.remove();
     if (location.hash.indexOf("#studio") === 0) history.replaceState(null, "", location.pathname + location.search);
-    if (typeof V !== "undefined" && V.country != null && V.dest != null && typeof renderDestination === "function") {
-      renderDestination(V.country, V.dest, "plan");
-    } else if (typeof renderMain === "function") renderMain();
   }
 
   function wire(){
-    const back = document.querySelector("[data-studio-back]");
+    var root = document.getElementById("tcStudioHost") || document;
+    var back = root.querySelector("[data-studio-back]");
     if (back) back.onclick = closeStudio;
-    document.querySelectorAll("[data-studio-library]").forEach(b => b.onclick = () => openStudio(null));
-    document.querySelectorAll("[data-studio-go]").forEach(b => b.onclick = () => openStudio(b.dataset.studioGo));
-    document.querySelectorAll("[data-studio-filter]").forEach(b => b.onclick = () => { state.filter = b.dataset.studioFilter; paint(); });
-    document.querySelectorAll("[data-studio-mode]").forEach(b => b.onclick = () => { state.shooting = b.dataset.studioMode === "shoot"; state.open = null; paint(); });
-    document.querySelectorAll("[data-studio-open]").forEach(b => b.onclick = () => { state.open = state.open === b.dataset.studioOpen ? null : b.dataset.studioOpen; paint(); });
-    document.querySelectorAll("[data-studio-shot]").forEach(box => box.onchange = () => { state.shots[box.dataset.studioShot] = box.checked; saveShots(); const board = boardById(state.id); if (board) { const all = shotsOf(board); const done = all.filter(f => state.shots[f.id]).length; const p = document.querySelector(".tcStudioPad > .tcStudioMuted"); if (p) p.textContent = done + " of " + all.length + " frames marked. " + board.days + "."; } });
+    root.querySelectorAll("[data-studio-library]").forEach(function(b){ b.onclick = function(){ openStudio(null); }; });
+    root.querySelectorAll("[data-studio-go]").forEach(function(b){ b.onclick = function(){ openStudio(b.dataset.studioGo); }; });
+    root.querySelectorAll("[data-studio-filter]").forEach(function(b){ b.onclick = function(){ state.filter = b.dataset.studioFilter; paint(); }; });
+    root.querySelectorAll("[data-studio-mode]").forEach(function(b){ b.onclick = function(){ state.shooting = b.dataset.studioMode === "shoot"; state.open = null; paint(); }; });
+    root.querySelectorAll("[data-studio-open]").forEach(function(b){ b.onclick = function(){ state.open = state.open === b.dataset.studioOpen ? null : b.dataset.studioOpen; paint(); }; });
+    root.querySelectorAll("[data-studio-shot]").forEach(function(box){ box.onchange = function(){ state.shots[box.dataset.studioShot] = box.checked; saveShots(); var board = boardById(state.id); if (!board) return; var all = shotsOf(board); var done = all.filter(function(f){ return state.shots[f.id]; }).length; var note = root.querySelector(".tcStudioPad > .tcStudioMuted"); if (note) note.textContent = done + " of " + all.length + " frames marked. " + board.days + "."; }; });
   }
 
   function enhancePlan(){
-    const views = document.querySelector(".tc1DayViews");
+    if (document.getElementById("tcStudioHost")) return;
+    var views = document.querySelector(".tc1DayViews");
     if (views && !document.getElementById("openStudio")) {
-      views.insertAdjacentHTML("beforebegin", `<button type="button" class="tcStudioEntry" id="openStudio">Storyboards</button>`);
-      document.getElementById("openStudio").onclick = () => openStudio(null);
+      views.insertAdjacentHTML("beforebegin", '<button type="button" class="tcStudioEntry" id="openStudio">Storyboards</button>');
+      document.getElementById("openStudio").onclick = function(){ openStudio(null); };
     }
-    document.querySelectorAll("[data-hcmc-done]").forEach(btn => {
-      const id = DAY_BOARDS[btn.dataset.hcmcDone];
+    document.querySelectorAll("[data-hcmc-done]").forEach(function(btn){
+      var id = DAY_BOARDS[btn.dataset.hcmcDone];
       if (!id || btn.parentElement.querySelector("[data-open-board]")) return;
-      const link = document.createElement("button");
+      var link = document.createElement("button");
       link.type = "button";
       link.className = "tc1DayMove";
       link.dataset.openBoard = id;
       link.textContent = "Storyboard";
-      link.onclick = () => openStudio(id);
+      link.onclick = function(){ openStudio(id); };
       btn.insertAdjacentElement("afterend", link);
     });
   }
-
-  if (typeof drawer === "function") {
-    const origDrawer = drawer;
-    drawer = function(){
-      return origDrawer().replace(
-        '<button class="tc1DrawerBtn" data-global="main">',
-        '<button class="tc1DrawerBtn" data-global="studio"><small>Six films</small><b>Storyboards</b></button><button class="tc1DrawerBtn" data-global="main">'
-      );
-    };
+  function enhanceDrawer(){
+    var drawer = document.getElementById("tc1Drawer");
+    if (!drawer || drawer.querySelector("[data-studio-menu]")) return;
+    var main = drawer.querySelector('[data-global="main"]');
+    if (!main) return;
+    var b = document.createElement("button");
+    b.className = "tc1DrawerBtn";
+    b.dataset.studioMenu = "1";
+    b.innerHTML = "<small>Six films</small><b>Storyboards</b>";
+    b.onclick = function(){ drawer.hidden = true; openStudio(null); };
+    main.parentNode.insertBefore(b, main);
   }
-  if (typeof wireCommon === "function") {
-    const origWire = wireCommon;
-    wireCommon = function(){
-      origWire();
-      document.querySelectorAll('[data-global="studio"]').forEach(b => { b.onclick = () => openStudio(null); });
-    };
-  }
-  if (typeof renderDestination === "function") {
-    const origRender = renderDestination;
-    renderDestination = async function(id, i, tab, filter, passType){
-      const out = await origRender(id, i, tab, filter, passType);
-      try {
-        if (tab === "plan" && typeof destinations === "function" && /ho chi minh/i.test(destinations(id)[i] && destinations(id)[i].name || "")) enhancePlan();
-      } catch (err) {}
-      return out;
-    };
-  }
+  var obs = new MutationObserver(function(){ enhancePlan(); enhanceDrawer(); });
+  if (document.body) obs.observe(document.body, {childList:true, subtree:true});
+  enhancePlan();
+  enhanceDrawer();
   window.addEventListener("hashchange", function(){
-    const h = (location.hash || "").replace(/^#/, "");
+    var h = (location.hash || "").replace(/^#/, "");
     if (h === "studio") { state.id = null; paint(); }
     else if (h.indexOf("studio/") === 0) { state.id = h.slice(7); state.open = null; paint(); }
+    else closeStudio();
   });
   if ((location.hash || "").indexOf("#studio") === 0) {
-    const h = location.hash.replace(/^#/, "");
+    var h = location.hash.replace(/^#/, "");
     state.id = h === "studio" ? null : h.slice(7);
     setTimeout(paint, 0);
   }

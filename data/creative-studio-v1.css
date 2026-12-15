@@ -40,3 +40,5 @@
 .tcStudioPairGrid,.tcStudioSheet{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .tcStudioStack{display:flex;flex-direction:column;gap:22px;margin-top:12px}
 .tcStudioEntry{display:block;width:100%;min-height:44px;margin:8px 0 4px;border:0;border-radius:999px;background:#c97b56;color:#1a100c;font-weight:800;font-size:15px}
+
+#tcStudioHost{position:fixed;inset:0;z-index:60;overflow:auto;background:#0b0c0e;-webkit-overflow-scrolling:touch}
